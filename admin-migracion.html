@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Migración de Seguridad</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-600 text-white p-4 shadow-lg">
+    <div class="container mx-auto">
+      <h1 class="text-xl font-bold">🔒 Migración de Seguridad</h1>
+    </div>
+  </nav>
+
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+      <!-- Tarjeta de Migración -->
+      <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <h2 class="text-xl font-bold mb-4">Migración de Contraseñas</h2>
+        <p class="text-gray-600 mb-4">
+          Este proceso convertirá todas las contraseñas en texto plano a formato hash SHA-256.
+          Asegúrate de hacer una copia de seguridad antes de continuar.
+        </p>
+        <button 
+          onclick="iniciarMigracion()" 
+          class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded"
+        >
+          Iniciar Migración
+        </button>
+      </div>
+
+      <!-- Tarjeta de Configuración de Admin -->
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Configuración de Administrador</h2>
+        <p class="text-gray-600 mb-4">
+          Configura la cuenta de administrador principal con contraseña hasheada.
+        </p>
+        <form id="formAdmin" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Usuario Admin</label>
+            <input type="text" id="usuarioAdmin" value="admin" readonly class="w-full border rounded px-3 py-2 bg-gray-100">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombre</label>
+            <input type="text" id="nombreAdmin" required class="w-full border rounded px-3 py-2" placeholder="Nombre del administrador">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Nueva Contraseña</label>
+            <input type="password" id="passwordAdmin" required class="w-full border rounded px-3 py-2" placeholder="Mínimo 8 caracteres">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Confirmar Contraseña</label>
+            <input type="password" id="confirmarPasswordAdmin" required class="w-full border rounded px-3 py-2" placeholder="Repite la contraseña">
+          </div>
+          <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded">
+            Configurar Admin
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { migrarContraseñas } from './js/utils/migracion.js';
+    import { hashPassword } from './js/utils/seguridad.js';
+    import { db } from './js/config/firebase-config.js';
+    import { collection, addDoc, query, where, getDocs, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+    import { alertaExito, alertaError, mostrarLoading, cerrarLoading } from './js/utils/helpers.js';
+
+    // Migración de contraseñas
+    window.iniciarMigracion = async function() {
+      const result = await Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Este proceso actualizará todas las contraseñas en la base de datos',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, continuar',
+        cancelButtonText: 'Cancelar'
+      });
+
+      if (result.isConfirmed) {
+        mostrarLoading('Migrando contraseñas...');
+        try {
+          const resultado = await migrarContraseñas();
+          cerrarLoading();
+          alertaExito(`Migración completada: ${resultado.procesados}/${resultado.total} estudiantes actualizados`);
+        } catch (error) {
+          cerrarLoading();
+          alertaError('Error en la migración: ' + error.message);
+        }
+      }
+    };
+
+    // Configuración de admin
+    document.getElementById('formAdmin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nombre = document.getElementById('nombreAdmin').value.trim();
+      const password = document.getElementById('passwordAdmin').value;
+      const confirmar = document.getElementById('confirmarPasswordAdmin').value;
+
+      if (password !== confirmar) {
+        alertaError('Las contraseñas no coinciden');
+        return;
+      }
+
+      if (password.length < 8) {
+        alertaError('La contraseña debe tener al menos 8 caracteres');
+        return;
+      }
+
+      mostrarLoading('Configurando admin...');
+
+      try {
+        // Verificar si ya existe
+        const q = query(
+          collection(db, 'usuarios_admin'),
+          where('usuario', '==', 'admin')
+        );
+        
+        const querySnapshot = await getDocs(q);
+        const passwordHash = await hashPassword(password);
+
+        const adminData = {
+          usuario: 'admin',
+          nombre: nombre,
+          password: passwordHash,
+          fechaCreacion: new Date().toISOString()
+        };
+
+        if (querySnapshot.empty) {
+          // Crear nuevo
+          await addDoc(collection(db, 'usuarios_admin'), adminData);
+        } else {
+          // Actualizar existente
+          const adminDoc = querySnapshot.docs[0];
+          await setDoc(doc(db, 'usuarios_admin', adminDoc.id), adminData);
+        }
+
+        cerrarLoading();
+        alertaExito('Administrador configurado correctamente');
+        
+        // Limpiar form
+        document.getElementById('nombreAdmin').value = '';
+        document.getElementById('passwordAdmin').value = '';
+        document.getElementById('confirmarPasswordAdmin').value = '';
+
+      } catch (error) {
+        cerrarLoading();
+        alertaError('Error: ' + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>

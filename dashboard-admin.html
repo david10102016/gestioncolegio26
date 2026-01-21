@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Profesor</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- Intro.js (Tour guiado) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/minified/introjs.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/intro.min.js"></script>
+  
+  <!-- Estilos personalizados para el Tour -->
+  <style>
+    /* Reducir tamaño de tooltips del tour 20% */
+    .introjs-tooltip {
+      max-width: 480px !important;
+      font-size: 13px !important;
+      line-height: 1.4 !important;
+    }
+    
+    .introjs-tooltip-title {
+      font-size: 15px !important;
+    }
+    
+    /* Arreglar botón "Saltar Tour" sobrepuesto */
+    .introjs-skipbutton {
+      position: relative !important;
+      margin-left: 10px !important;
+      padding: 5px 10px !important;
+    }
+    
+    .introjs-tooltipbuttons {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding-top: 10px !important;
+    }
+    
+    /* Resaltar pestaña activa durante tour */
+    .introjs-showElement.tab-button {
+      background-color: #3b82f6 !important;
+      color: white !important;
+      box-shadow: 0 4px 6px rgba(59, 130, 246, 0.5) !important;
+      transform: scale(1.05) !important;
+      transition: all 0.3s ease !important;
+    }
+  </style>
+  
+  <!-- SheetJS (Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- jsPDF (PDF) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/seguimiento-pdf.css">
+</head>
+<body class="bg-gray-100">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-600 text-white shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold">🎓 Sistema de Gestión Educativa</h1>
+          <p class="text-sm text-blue-200">Prof. Juan David Uscamayta Ramos</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <button onclick="iniciarTour()" class="bg-blue-500 hover:bg-blue-700 px-3 py-2 rounded text-sm">
+            📖 Tour
+          </button>
+          <button onclick="cerrarSesion()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded">
+            Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- SELECTOR DE CURSO Y TRIMESTRE -->
+  <div class="bg-white shadow-md sticky top-16 z-40" data-intro="<strong>🎯 Panel de Filtros</strong><br>• <b>Colegio</b>: Institución educativa<br>• <b>Nivel/Curso/Paralelo</b>: Selecciona grupo<br>• <b>Trimestre</b>: Q1, Q2 o Q3<br>Aplica a TODO el sistema." data-step="1">
+    <div class="container mx-auto px-4 py-4">
+      <!-- Grid responsivo para filtros -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-3">
+        <!-- Selector de Colegio -->
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold text-gray-600 mb-1">Colegio:</label>
+          <select id="selectColegio" onchange="cambiarColegio()" class="border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 w-full">
+            <option value="Colegio 1" selected>Colegio 1</option>
+            <!-- Agregar más colegios aquí cuando se necesite -->
+          </select>
+        </div>
+
+        <!-- Selector de Nivel -->
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold text-gray-600 mb-1">Nivel:</label>
+          <select id="selectNivel" onchange="cambiarNivel()" class="border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 w-full">
+            <option value="primaria">Primaria</option>
+            <option value="secundaria" selected>Secundaria</option>
+          </select>
+        </div>
+
+        <!-- Selector de Curso -->
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold text-gray-600 mb-1">Curso:</label>
+          <select id="selectCurso" onchange="cambiarCurso()" class="border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 w-full">
+            <!-- Opciones dinámicas según nivel -->
+          </select>
+        </div>
+
+        <!-- Selector de Paralelo -->
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold text-gray-600 mb-1">Paralelo:</label>
+          <select id="selectParalelo" onchange="cambiarParalelo()" class="border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 w-full">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+
+        <!-- Selector de Trimestre -->
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold text-gray-600 mb-1">Trimestre:</label>
+          <select id="selectTrimestre" onchange="cambiarTrimestre()" class="border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 w-full">
+            <option value="1" selected>Q1 (1er-Tri) - Actual</option>
+            <option value="2">Q2 (2do-Tri)</option>
+            <option value="3">Q3 (3er-Tri)</option>
+          </select>
+        </div>
+
+        <!-- Badge y contadores -->
+        <div class="flex flex-col justify-end">
+          <span id="badgeTrimestre" class="bg-blue-600 text-white px-3 py-2 rounded-full font-bold text-xs text-center animate-pulse whitespace-nowrap">
+            📍 TRABAJANDO EN Q1
+          </span>
+        </div>
+      </div>
+
+      <!-- Fila de contadores -->
+      <div class="flex gap-2 flex-wrap justify-center lg:justify-start">
+        <span id="totalEstudiantes" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-semibold">0 estudiantes</span>
+        <span id="estudiantesIncompletos" class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-semibold hidden">0 incompletos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="container mx-auto px-4 py-6">
+
+    <!-- ESTADÍSTICAS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" data-intro="<strong>📊 Estadísticas en Tiempo Real</strong><br>• Total, Promedio, Aprobados, En Riesgo<br>• Se actualizan automáticamente." data-step="2">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm">Total Estudiantes</p>
+            <p id="statTotal" class="text-3xl font-bold text-blue-600">0</p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <span class="text-3xl">👥</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm">Promedio General</p>
+            <p id="statPromedio" class="text-3xl font-bold text-green-600">0</p>
+          </div>
+          <div class="bg-green-100 p-3 rounded-full">
+            <span class="text-3xl">📊</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm">Aprobados</p>
+            <p id="statAprobados" class="text-3xl font-bold text-green-600">0</p>
+          </div>
+          <div class="bg-green-100 p-3 rounded-full">
+            <span class="text-3xl">✅</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm">En Riesgo</p>
+            <p id="statRiesgo" class="text-3xl font-bold text-red-600">0</p>
+          </div>
+          <div class="bg-red-100 p-3 rounded-full">
+            <span class="text-3xl">⚠️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS NAVEGACIÓN -->
+    <div class="bg-white rounded-lg shadow mb-6" data-intro="<strong>📑 Módulos del Sistema</strong><br>Estudiantes • Actividades • Materias<br>Asistencia • Seguimiento • Reportes<br>Usuarios • Importar" data-step="3">
+      <div class="border-b overflow-x-auto">
+        <div class="flex">
+          <button onclick="cambiarTab('estudiantes')" id="tabEstudiantes" class="tab-button active px-6 py-3 font-semibold border-b-2 border-blue-500 text-blue-600 whitespace-nowrap" data-intro="<strong>👥 Módulo de Estudiantes</strong><br>• Buscar por nombre/CI<br>• Crear o Importar desde Excel<br>• Editar/Ver/Eliminar<br>Tabla: Nombre, CI, RUDE, Estado." data-step="4">
+            👥 Estudiantes
+          </button>
+          <button onclick="cambiarTab('actividades')" id="tabActividades" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap" data-intro="<strong>🎯 Módulo de Actividades</strong><br>• <b>SABER</b>: 45 pts<br>• <b>HACER</b>: 45 pts<br>• <b>SER</b>: 10 pts<br>Adjunta archivos PDF/imagen." data-step="5">
+            📝 Actividades
+          </button>
+          <button onclick="cambiarTab('materias')" id="tabMaterias" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap" data-intro="<strong>📚 Módulo de Materias</strong><br>• <b>Cargar Base</b>: Materias predefinidas<br>• <b>Nueva</b>: Añade personalizadas<br>• <b>Técnicas</b>: Por especialidad<br>• Se vinculan automáticamente." data-step="6">
+            📚 Materias
+          </button>
+          <button onclick="cambiarTab('asistencia')" id="tabAsistencia" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap" data-intro="<strong>📅 Módulo de Asistencia</strong><br>Control diario:<br>• <b>A</b>: Asistencia ✅<br>• <b>F</b>: Falta ❌<br>• <b>R</b>: Retraso ⏰<br>• <b>L</b>: Licencia 📝<br>3+ faltas = Alerta." data-step="7">
+            📅 Asistencia
+          </button>
+          <button onclick="cambiarTab('seguimiento')" id="tabSeguimiento" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap" data-intro="<strong>📘 Seguimiento Pedagógico</strong><br>• 8 Indicadores (escala 1-4)<br>• Eventos: Logro, Incidente, etc.<br>• Exportar PDF individual<br>Colores semáforo." data-step="8">
+            📘 Seguimiento
+          </button>
+          <button onclick="cambiarTab('reportes')" id="tabReportes" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap" data-intro="<strong>📄 Módulo de Reportes</strong><br>• Planilla Excel<br>• Boletín PDF<br>• Acta Centralizada<br>• Asistencia Excel<br>Logo + firma digital." data-step="9">
+            📄 Reportes
+          </button>
+          <button onclick="cambiarTab('horarios')" id="tabHorarios" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap">
+            🕐 Horarios
+          </button>
+          <button onclick="cambiarTab('avisos')" id="tabAvisos" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap">
+            📢 Avisos
+          </button>
+          <button onclick="cambiarTab('usuarios')" id="tabUsuarios" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap" data-intro="<strong>👤 Gestión de Usuarios</strong><br>• <b>Director</b>: Acceso total<br>• <b>Profesor</b>: Gestión académica<br>• <b>Secretaria</b>: Consultas<br>Activar/desactivar acceso." data-step="10">
+            👤 Usuarios
+          </button>
+          <button onclick="cambiarTab('importar')" id="tabImportar" class="tab-button px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 whitespace-nowrap">
+            📥 Importar
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTÓN NOTIFICAR ESTUDIANTES EN RIESGO -->
+      <div class="mb-4" data-intro="<strong>⚠️ Notificar Estudiantes en Riesgo</strong><br>Alertas vía Telegram:<br>• Nota < 51<br>• 3+ faltas<br>• Incidentes<br>Requiere Chat ID." data-step="12">
+        <button onclick="notificarEstudiantesEnRiesgo()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg">
+          ⚠️ Notificar Estudiantes en Riesgo
+        </button>
+      </div>
+      </div>
+
+      <!-- PANEL DE CONTROL DE GESTIÓN -->
+      <!-- PANEL DE CONTROL DE GESTIÓN (VERSIÓN DISCRETA) -->
+      <div id="panelEstadoGestion" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6" data-intro="<strong>🔒 Control de Gestión</strong><br>• Cambiar Q1/Q2/Q3<br>• Cerrar/Reabrir trimestre<br>• Cerrar gestión anual<br>Solo Directores." data-step="13">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-700">🔒 Control de Gestión Escolar</h3>
+        <button onclick="togglePanelGestion()" class="text-sm text-blue-600 hover:text-blue-800">
+          <span id="toggleIcon">▼</span> Mostrar/Ocultar
+        </button>
+      </div>
+      
+      <div id="contenidoPanelGestion" class="hidden">
+        <div class="bg-yellow-50 border border-yellow-200 rounded p-3 mb-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-700">📍 Trimestre de Trabajo Actual</p>
+              <p class="text-lg font-bold text-blue-600 mt-1">Q<span id="trimestreActivoTexto">1</span></p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="cambiarTrimestreActivoA(1)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm font-semibold">
+                Cambiar a Q1
+              </button>
+              <button onclick="cambiarTrimestreActivoA(2)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm font-semibold">
+                Cambiar a Q2
+              </button>
+              <button onclick="cambiarTrimestreActivoA(3)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm font-semibold">
+                Cambiar a Q3
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-gray-600 mt-2">⚠️ Solo puedes trabajar en trimestres abiertos. Cierra el trimestre para evitar modificaciones accidentales.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          <!-- Trimestre 1 -->
+          <div class="bg-white border border-gray-200 rounded p-3">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-sm font-medium text-gray-600">Trimestre 1</p>
+              <p id="estadoQ1" class="text-sm">🔓 Abierto</p>
+            </div>
+            <button id="btnCerrarQ1" onclick="cerrarTrimestreManual(1)" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm w-full">
+              Cerrar Q1
+            </button>
+            <button id="btnAbrirQ1" onclick="abrirTrimestreManual(1)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm w-full hidden">
+              Reabrir Q1
+            </button>
+          </div>
+          
+          <!-- Trimestre 2 -->
+          <div class="bg-white border border-gray-200 rounded p-3">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-sm font-medium text-gray-600">Trimestre 2</p>
+              <p id="estadoQ2" class="text-sm">🔓 Abierto</p>
+            </div>
+            <button id="btnCerrarQ2" onclick="cerrarTrimestreManual(2)" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm w-full">
+              Cerrar Q2
+            </button>
+            <button id="btnAbrirQ2" onclick="abrirTrimestreManual(2)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm w-full hidden">
+              Reabrir Q2
+            </button>
+          </div>
+          
+          <!-- Trimestre 3 -->
+          <div class="bg-white border border-gray-200 rounded p-3">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-sm font-medium text-gray-600">Trimestre 3</p>
+              <p id="estadoQ3" class="text-sm">🔓 Abierto</p>
+            </div>
+            <button id="btnCerrarQ3" onclick="cerrarTrimestreManual(3)" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm w-full">
+              Cerrar Q3
+            </button>
+            <button id="btnAbrirQ3" onclick="abrirTrimestreManual(3)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm w-full hidden">
+              Reabrir Q3
+            </button>
+          </div>
+        </div>
+    
+    <div class="bg-white border border-gray-200 rounded p-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600">Estado General</p>
+          <p id="estadoGestion" class="text-base mt-1">🔄 Gestión en Curso</p>
+        </div>
+        <div>
+          <button id="btnCerrarGestion" onclick="cerrarGestionManual()" class="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded text-sm hidden">
+            Cerrar Gestión
+          </button>
+          <button id="btnAbrirGestion" onclick="abrirGestionManual()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded text-sm hidden">
+            Reabrir Gestión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS NAVEGACIÓN -->
+
+<!-- TABS NAVEGACIÓN -->
+            <!-- CONTENIDO DE TABS -->
+      <div class="p-4 md:p-6">
+
+        <!-- TAB: ESTUDIANTES -->
+        <div id="contenidoEstudiantes" class="tab-content">
+          <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>👥 Gestión de Estudiantes:</strong> Administra tu base de datos de estudiantes. Crea perfiles individuales, importa listas completas desde Excel, y mantén actualizada la información de CI, RUDE, teléfono y especialidad.
+            </p>
+          </div>
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <div class="flex-1 w-full md:w-auto">
+              <input 
+                type="text" 
+                id="buscarEstudiante" 
+                placeholder="Buscar por nombre o CI..." 
+                class="w-full border rounded px-4 py-2 focus:ring-2 focus:ring-blue-500"
+                onkeyup="buscarEstudiantes()"
+              >
+            </div>
+            <button id="btnNuevoEstudiante" onclick="mostrarModalNuevoEstudiante()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow-lg w-full md:w-auto">
+              + Nuevo Estudiante
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nº</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre Completo</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">CI</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">RUDE</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">Colegio</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden xl:table-cell">Especialidad</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">Estado</th>
+                  <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaEstudiantes" class="divide-y divide-gray-200">
+                <tr>
+                  <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                    Cargando estudiantes...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: ACTIVIDADES -->
+        <div id="contenidoActividades" class="tab-content hidden">
+          <div class="bg-green-50 border-l-4 border-green-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>🎯 Actividades y Evaluaciones:</strong> Crea tareas, exámenes y proyectos. Asigna puntos SABER (45) y HACER (45), adjunta archivos PDF/imagen, y registra calificaciones por estudiante. El sistema calcula automáticamente los promedios.
+            </p>
+          </div>
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <h3 class="text-xl font-bold">Gestión de Actividades y Tareas</h3>
+            <button id="btnNuevaActividad" onclick="mostrarModalNuevaActividad()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold shadow-lg w-full md:w-auto">
+              + Nueva Actividad
+            </button>
+          </div>
+
+          <!-- Resumen de puntos disponibles -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-blue-50 p-4 rounded text-center">
+              <p class="text-sm text-gray-600">SER /10</p>
+              <p class="text-xs font-semibold text-blue-800">Calificación directa</p>
+            </div>
+            <div class="bg-green-50 p-4 rounded text-center">
+              <p class="text-sm text-gray-600">SABER Disponible /45</p>
+              <p id="disponibleSaber" class="text-base font-bold text-green-600">45</p>
+            </div>
+            <div class="bg-yellow-50 p-4 rounded text-center">
+              <p class="text-sm text-gray-600">HACER Disponible /40</p>
+              <p id="disponibleHacer" class="text-base font-bold text-yellow-600">40</p>
+            </div>
+            <div class="bg-indigo-50 p-4 rounded text-center">
+              <p class="text-sm text-gray-600">AUTOEVALUACIÓN /5</p>
+              <p class="text-xs font-semibold text-indigo-800">Calificación directa</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-6">
+            <button onclick="capturarSer()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow-lg">
+              💎 Calificar SER
+            </button>
+            <button onclick="capturarAutoEvaluacion()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-semibold shadow-lg">
+              🧠 Capturar Autoevaluaciones
+            </button>
+          </div>
+
+          <div id="listaActividades" class="space-y-3">
+            <p class="text-center text-gray-500 py-8">No hay actividades registradas</p>
+          </div>
+        </div>
+
+        <!-- TAB: MATERIAS -->
+        <div id="contenidoMaterias" class="tab-content hidden">
+          <div class="bg-purple-50 border-l-4 border-purple-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>📚 Configuración de Materias:</strong> Define las asignaturas que se imparten en tu institución. Carga 10-15 materias base del currículo boliviano o crea materias personalizadas. Asigna materias técnicas por especialidad (Sistemas, Contabilidad, etc.).
+            </p>
+          </div>
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">📚 Gestión de Materias</h3>
+            <div class="flex gap-2">
+              <button onclick="resetearMaterias()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded" title="Eliminar todas y recargar oficiales">
+                🔄 Resetear Materias
+              </button>
+              <button onclick="inicializarMateriasBase()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded">
+                ⚡ Cargar Materias Base
+              </button>
+              <button onclick="abrirModalMateria()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                ➕ Nueva Materia
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+            <p class="text-sm">
+              <strong>💡 Sistema dinámico:</strong> Puedes agregar <strong>ILIMITADAS</strong> materias según lo que tu colegio enseña.
+              <br>Ejemplo: Matemática, Lenguaje, Sistemas Informáticos, Contabilidad, Electrónica, etc.
+              <br><strong>No hay límite de cantidad</strong> - agrega las 10, 15, 20+ materias que necesites.
+            </p>
+          </div>
+
+          <!-- Filtros -->
+          <div class="bg-white rounded-lg shadow p-4 mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-2">Filtrar por Nivel:</label>
+                <select id="filtroNivelMaterias" onchange="cargarMaterias()" class="w-full border rounded px-3 py-2">
+                  <option value="">Todos</option>
+                  <option value="primaria">Primaria</option>
+                  <option value="secundaria" selected>Secundaria</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Filtrar por Curso:</label>
+                <select id="filtroCursoMaterias" onchange="cargarMaterias()" class="w-full border rounded px-3 py-2">
+                  <option value="">Todos los cursos</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button onclick="cargarMaterias()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                  🔍 Buscar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de materias -->
+          <div class="bg-white rounded-lg shadow">
+            <!-- Indicador de scroll en móvil -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-2 text-xs text-center md:hidden">
+              👉 Desliza horizontalmente para ver todas las columnas
+            </div>
+            <div class="overflow-x-auto" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+              <table class="w-full min-w-max">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-semibold whitespace-nowrap">#</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold whitespace-nowrap">Materia</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold whitespace-nowrap">Nivel</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold whitespace-nowrap">Curso</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold whitespace-nowrap hidden md:table-cell">Descripción</th>
+                    <th class="px-3 py-2 text-center text-xs font-semibold whitespace-nowrap sticky right-0 bg-gray-100">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaMaterias">
+                  <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">Cargando materias...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: ASISTENCIA -->
+        <div id="contenidoAsistencia" class="tab-content hidden">
+          <div class="bg-orange-50 border-l-4 border-orange-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>📅 Control de Asistencia:</strong> Registra la asistencia diaria de tus estudiantes. Marca presente (A), falta (F), retraso (R) o licencia (L). El sistema identifica automáticamente estudiantes con 3+ faltas para notificación vía Telegram.
+            </p>
+          </div>
+          <div class="mb-6">
+            <h3 class="text-xl font-bold mb-4">Registro de Asistencia</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div>
+                <label class="block text-sm font-medium mb-2">Fecha:</label>
+                <input type="date" id="fechaAsistencia" class="w-full border rounded px-4 py-2" onchange="verificarDiaHabil()">
+              </div>
+              <div class="flex items-end">
+                <button onclick="cargarAsistencia()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                  Cargar Estudiantes
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4">
+              <p class="font-semibold">Leyenda:</p>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2 text-sm">
+                <div><span class="font-bold">A:</span> Asistencia</div>
+                <div><span class="font-bold">F:</span> Falta</div>
+                <div><span class="font-bold">R:</span> Retraso</div>
+                <div><span class="font-bold">L:</span> Licencia</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="listaAsistencia" class="space-y-2">
+            <p class="text-center text-gray-500 py-8">Selecciona fecha y colegio</p>
+          </div>
+
+          <div class="mt-6 text-right">
+            <button onclick="guardarAsistencia()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold shadow-lg">
+              Guardar Asistencia
+            </button>
+            <button onclick="notificarFaltasDelDia()" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg font-semibold shadow-lg">
+              📱 Notificar Faltas del Día
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB: SEGUIMIENTO PEDAGÓGICO -->
+        <div id="contenidoSeguimiento" class="tab-content hidden">
+          <div class="bg-indigo-50 border-l-4 border-indigo-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>📘 Seguimiento Pedagógico:</strong> Observaciones cualitativas del desarrollo del estudiante. Evalúa 8 indicadores (responsabilidad, participación, creatividad, etc.) en escala 1-4. Registra logros, incidentes y observaciones. Exporta reportes PDF individuales.
+            </p>
+          </div>
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">📘 Seguimiento Pedagógico — Gestión 2026</h3>
+            <div class="flex gap-3">
+              <button onclick="exportarSeguimientoPDF()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold flex items-center gap-2">
+                📄 Exportar PDF
+              </button>
+              <button onclick="mostrarModalNuevoRegistro()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold">
+                ➕ Nuevo Registro
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="bg-white rounded-lg shadow p-4 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-2">Vista:</label>
+                <select id="vistaSeguimiento" onchange="cambiarVistaSeguimiento()" class="w-full border rounded px-3 py-2">
+                  <option value="radar">📊 Radar del Curso</option>
+                  <option value="historial">📜 Historial Completo</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Estudiante (opcional):</label>
+                <select id="filtroEstudianteSeguimiento" onchange="cargarSeguimiento()" class="w-full border rounded px-3 py-2">
+                  <option value="">Todos</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Tipo de evento:</label>
+                <select id="filtroEvento" onchange="cargarSeguimiento()" class="w-full border rounded px-3 py-2">
+                  <option value="">Todos</option>
+                  <option value="clase_regular">Clase regular</option>
+                  <option value="incidente">Incidente</option>
+                  <option value="logro_destacado">Logro destacado</option>
+                  <option value="alerta">Alerta</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">Últimos:</label>
+                <select id="filtroDias" onchange="cargarSeguimiento()" class="w-full border rounded px-3 py-2">
+                  <option value="7">7 días</option>
+                  <option value="30" selected>30 días</option>
+                  <option value="90">90 días</option>
+                  <option value="365">Todo el año</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vista Radar del Curso -->
+          <div id="vistaRadar" class="bg-white rounded-lg shadow p-6">
+            <h4 class="font-bold text-lg mb-4">📊 Estado General del Curso</h4>
+            <div id="listaRadar" class="space-y-3">
+              <p class="text-center text-gray-500 py-8">Cargando radar del curso...</p>
+            </div>
+          </div>
+
+          <!-- Vista Historial Completo -->
+          <div id="vistaHistorial" class="bg-white rounded-lg shadow hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-sm font-semibold">Fecha</th>
+                    <th class="px-4 py-3 text-left text-sm font-semibold">Estudiante</th>
+                    <th class="px-4 py-3 text-left text-sm font-semibold">Indicadores</th>
+                    <th class="px-4 py-3 text-left text-sm font-semibold">Observación</th>
+                    <th class="px-4 py-3 text-left text-sm font-semibold">Profesor</th>
+                    <th class="px-4 py-3 text-center text-sm font-semibold">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaHistorialSeguimiento">
+                  <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">Cargando historial...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: REPORTES -->
+        <div id="contenidoReportes" class="tab-content hidden">
+          <div class="bg-gray-50 border-l-4 border-gray-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>📄 Generación de Reportes:</strong> Exporta documentos oficiales en formato Excel y PDF. Genera planillas de notas, boletines individuales, actas centralizadas de fin de trimestre, y reportes de asistencia. Todos incluyen logo institucional y firma digital.
+            </p>
+          </div>
+          <h3 class="text-xl font-bold mb-6">Generar Reportes</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Planilla completa -->
+            <div class="bg-white border-2 border-gray-200 rounded-lg p-6 hover:shadow-lg transition">
+              <div class="text-center mb-4">
+                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span class="text-3xl">📊</span>
+                </div>
+                <h4 class="font-bold text-lg">Planilla Completa</h4>
+                <p class="text-sm text-gray-600 mt-2">Exportar notas y asistencias en Excel</p>
+              </div>
+              <button onclick="exportarPlanilla()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                Exportar Excel
+              </button>
+            </div>
+
+            <!-- Acta consolidada -->
+            <div class="bg-white border-2 border-gray-200 rounded-lg p-6 hover:shadow-lg transition">
+              <div class="text-center mb-4">
+                <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span class="text-3xl">📄</span>
+                </div>
+                <h4 class="font-bold text-lg">Acta Consolidada</h4>
+                <p class="text-sm text-gray-600 mt-2">Generar acta oficial en PDF</p>
+              </div>
+              <button onclick="exportarActa()" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded">
+                Generar PDF
+              </button>
+            </div>
+
+            <!-- Lista de estudiantes -->
+            <div class="bg-white border-2 border-gray-200 rounded-lg p-6 hover:shadow-lg transition">
+              <div class="text-center mb-4">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span class="text-3xl">👥</span>
+                </div>
+                <h4 class="font-bold text-lg">Lista de Estudiantes</h4>
+                <p class="text-sm text-gray-600 mt-2">Exportar nómina en Excel</p>
+              </div>
+              <button onclick="exportarLista()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                Exportar Excel
+              </button>
+            </div>
+
+            <!-- Reporte de asistencia -->
+            <div class="bg-white border-2 border-gray-200 rounded-lg p-6 hover:shadow-lg transition">
+              <div class="text-center mb-4">
+                <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span class="text-3xl">📅</span>
+                </div>
+                <h4 class="font-bold text-lg">Reporte Asistencia</h4>
+                <p class="text-sm text-gray-600 mt-2">Exportar asistencias en Excel</p>
+              </div>
+              <button onclick="exportarAsistencias()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded">
+                Exportar Excel
+              </button>
+            </div>
+
+            <!-- Boletines individuales -->
+            <div class="bg-white border-2 border-gray-200 rounded-lg p-6 hover:shadow-lg transition">
+              <div class="text-center mb-4">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span class="text-3xl">📋</span>
+                </div>
+                <h4 class="font-bold text-lg">Boletines</h4>
+                <p class="text-sm text-gray-600 mt-2">Generar boletines por estudiante</p>
+              </div>
+              <button onclick="generarBoletines()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded">
+                Generar PDFs
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB: USUARIOS -->
+        <div id="contenidoUsuarios" class="tab-content hidden">
+          <div class="bg-cyan-50 border-l-4 border-cyan-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>👤 Administración de Usuarios:</strong> Crea cuentas para personal administrativo y docente. Asigna roles (Director, Profesor, Secretaria) con permisos específicos. Activa o desactiva acceso sin eliminar usuarios. Cada uno tiene credenciales únicas.
+            </p>
+          </div>
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">👤 Gestión de Usuarios Administrativos</h3>
+            <button onclick="abrirModalUsuario()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow-lg">
+              + Nuevo Usuario
+            </button>
+          </div>
+
+          <!-- Información de roles -->
+          <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+            <p class="font-semibold mb-2">📋 Roles disponibles:</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+              <div>
+                <span class="font-bold">🎓 Director:</span> Acceso completo, cambiar trimestre, gestionar usuarios
+              </div>
+              <div>
+                <span class="font-bold">📋 Secretaria:</span> Gestión de estudiantes, asistencia y reportes
+              </div>
+              <div>
+                <span class="font-bold">👨‍🏫 Profesor:</span> Calificaciones solo de sus materias asignadas
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+              <label class="block text-sm font-medium mb-2">Filtrar por rol:</label>
+              <select id="filtroRolUsuarios" onchange="cargarUsuarios()" class="w-full border rounded px-4 py-2">
+                <option value="">Todos los roles</option>
+                <option value="director">Director</option>
+                <option value="secretaria">Secretaria</option>
+                <option value="profesor">Profesor</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Estado:</label>
+              <select id="filtroEstadoUsuarios" onchange="cargarUsuarios()" class="w-full border rounded px-4 py-2">
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+                <option value="">Todos</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tabla de usuarios -->
+          <div class="overflow-x-auto">
+            <table class="w-full bg-white shadow rounded">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">#</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Nombre</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Usuario</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Rol</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Email</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Estado</th>
+                  <th class="px-4 py-3 text-center text-sm font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaUsuarios">
+                <tr>
+                  <td colspan="7" class="px-4 py-8 text-center text-gray-500">Cargando usuarios...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: IMPORTAR -->
+        <div id="contenidoImportar" class="tab-content hidden" data-intro="<strong>📥 Importar desde Excel</strong><br>Carga masiva de estudiantes:<br>• Formato: APELLIDOS, NOMBRES, CI, RUDE, TELÉFONO, NIVEL, CURSO, PARALELO, ESPECIALIDAD<br>• Detecta columnas automáticamente<br>• Valida especialidad para 4to/5to/6to<br>• Evita duplicados por CI<br>• Genera contraseñas automáticas<br><br>Puedes importar 30-40 estudiantes en segundos." data-step="11">
+          <div class="bg-teal-50 border-l-4 border-teal-500 p-3 mb-4 rounded">
+            <p class="text-sm text-gray-700">
+              <strong>📥 Importación Masiva:</strong> Carga listas completas de estudiantes desde archivos Excel (.xlsx, .csv). El sistema detecta automáticamente columnas (apellidos, nombres, CI, RUDE, teléfono, paralelo, especialidad), valida datos y evita duplicados. Ideal para inicio de gestión.
+            </p>
+          </div>
+          <h3 class="text-xl font-bold mb-6">Importar Estudiantes desde Excel</h3>
+
+          <div class="bg-blue-50 border-l-4 border-blue-500 p-6 mb-6">
+            <h4 class="font-bold mb-2">📌 Instrucciones:</h4>
+            <ol class="list-decimal list-inside space-y-2 text-sm">
+              <li>Prepara tu archivo Excel con una columna de nombres completos</li>
+              <li>Formato: APELLIDOS NOMBRES (Ej: USCAMAYTA RAMOS JUAN DAVID)</li>
+              <li>Selecciona el colegio al que pertenecen</li>
+              <li>Sube el archivo y confirma la importación</li>
+            </ol>
+          </div>
+
+          <div class="bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+            <div class="mb-4">
+              <span class="text-6xl">📁</span>
+            </div>
+            
+            <p class="text-sm text-gray-600 mb-6">
+              Los estudiantes se importarán al <strong>Colegio, Nivel, Curso y Paralelo</strong> seleccionados arriba.
+            </p>
+
+            <input type="file" id="archivoExcel" accept=".xlsx,.xls,.csv" class="hidden" onchange="procesarExcel()">
+            <button onclick="document.getElementById('archivoExcel').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold">
+              Seleccionar Archivo Excel
+            </button>
+            
+            <p class="text-sm text-gray-600 mt-4">Formatos aceptados: .xlsx, .xls, .csv</p>
+          </div>
+
+          <div id="resultadoImportacion" class="mt-6 hidden">
+            <!-- Se llenará dinámicamente -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB: HORARIOS -->
+      <div id="contenidoHorarios" class="tab-content hidden">
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded">
+          <p class="text-sm text-gray-700">
+            <strong>🕐 Gestión de Horarios:</strong> Sube los horarios escolares en formato PDF o imagen. Los horarios se mostrarán públicamente en la página principal del sistema para consulta de estudiantes y padres.
+          </p>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="text-xl font-bold mb-4">Horarios Escolares</h3>
+
+          <!-- Formulario para subir horario -->
+          <div class="bg-white border-2 border-dashed border-blue-300 rounded-lg p-6">
+            <div class="text-center mb-4">
+              <span class="text-6xl">📅</span>
+            </div>
+
+            <p class="text-sm text-gray-600 mb-4 text-center">
+              El horario se subirá para: <strong id="infoHorario" class="text-blue-600">Colegio 1 - Secundaria - 6to - A</strong>
+            </p>
+
+            <div class="flex flex-col items-center gap-4">
+              <input type="file" id="archivoHorario" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="subirHorario()">
+              <button onclick="document.getElementById('archivoHorario').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold">
+                📁 Seleccionar Archivo (PDF/Imagen)
+              </button>
+              <p class="text-xs text-gray-500">Formatos: PDF, JPG, PNG (Máx. 5MB)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de horarios subidos -->
+        <div class="mb-6">
+          <h4 class="text-lg font-bold mb-3">Horarios Registrados</h4>
+          <div id="listaHorarios" class="space-y-2">
+            <p class="text-center text-gray-500 py-4">No hay horarios registrados</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: AVISOS -->
+      <div id="contenidoAvisos" class="tab-content hidden">
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-3 mb-4 rounded">
+          <p class="text-sm text-gray-700">
+            <strong>📢 Avisos Oficiales:</strong> Publica comunicados, convocatorias y circulares importantes. Puedes adjuntar documentos PDF. Los avisos se mostrarán públicamente en la página principal.
+          </p>
+        </div>
+
+        <div class="mb-6">
+          <button onclick="abrirModalNuevoAviso()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold">
+            ➕ Nuevo Aviso
+          </button>
+        </div>
+
+        <!-- Lista de avisos -->
+        <div id="listaAvisos" class="space-y-3">
+          <p class="text-center text-gray-500 py-4">No hay avisos registrados</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL: NUEVO ESTUDIANTE -->
+  <div id="modalNuevoEstudiante" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b p-4">
+        <h3 class="text-xl font-bold">Nuevo Estudiante</h3>
+      </div>
+      
+      <form id="formNuevoEstudiante" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombres *</label>
+            <input type="text" id="nombres" required class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Apellidos *</label>
+            <input type="text" id="apellidos" required class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">CI</label>
+            <input type="text" id="ci" class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">RUDE</label>
+            <input type="text" id="rude" class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Teléfono</label>
+            <input type="tel" id="telefono" placeholder="+591 7XXXXXXX" class="w-full border rounded px-3 py-2">
+          </div>
+          
+          <!-- ✅ CAMPOS: Nivel, Curso, Paralelo -->
+          <div>
+            <label class="block text-sm font-medium mb-1">Nivel *</label>
+            <select id="nivelEstudiante" onchange="cargarCursosEstudiante()" required class="w-full border rounded px-3 py-2">
+              <option value="primaria">Primaria</option>
+              <option value="secundaria" selected>Secundaria</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Curso *</label>
+            <select id="cursoEstudiante" required class="w-full border rounded px-3 py-2">
+              <!-- Opciones dinámicas -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Paralelo *</label>
+            <select id="paraleloEstudiante" required class="w-full border rounded px-3 py-2">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+
+          <!-- ✅ NUEVO: Especialidad técnica (solo para 4to, 5to, 6to secundaria) -->
+          <div id="campoEspecialidad" class="hidden">
+            <label class="block text-sm font-medium mb-1">Especialidad Técnica</label>
+            <select id="especialidadEstudiante" class="w-full border rounded px-3 py-2">
+              <option value="">Sin especialidad</option>
+              <option value="Sistemas Informáticos">Sistemas Informáticos</option>
+              <option value="Gastronomía">Gastronomía</option>
+              <option value="Construcción Civil">Construcción Civil</option>
+              <option value="Mecánica Automotriz">Mecánica Automotriz</option>
+              <option value="Electrónica">Electrónica</option>
+              <option value="Contabilidad">Contabilidad</option>
+            </select>
+            <p class="text-xs text-gray-500 mt-1">Solo para 4to, 5to, 6to secundaria</p>
+          </div>
+        </div>
+
+        <!-- ✅ DATOS DEL APODERADO (OPCIONALES) -->
+        <div class="border-t pt-4 mt-4">
+          <details open>
+            <summary class="font-semibold text-gray-700 mb-3 cursor-pointer hover:text-blue-600">
+              👨‍👩‍👦 Datos del Apoderado (Opcional - Recomendado)
+            </summary>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+              <div>
+                <label class="block text-sm font-medium mb-1">Nombre completo</label>
+                <input type="text" id="nombreApoderado" class="w-full border rounded px-3 py-2" placeholder="María López">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">Teléfono/Celular</label>
+                <input type="tel" id="telefonoApoderado" class="w-full border rounded px-3 py-2" placeholder="72345678">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">Relación</label>
+                <select id="relacionApoderado" class="w-full border rounded px-3 py-2">
+                  <option value="Padre">Padre</option>
+                  <option value="Madre" selected>Madre</option>
+                  <option value="Tutor">Tutor/a</option>
+                  <option value="Abuelo/a">Abuelo/a</option>
+                  <option value="Tío/a">Tío/a</option>
+                </select>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">💡 Estos datos se usan para contacto en emergencias y documentos oficiales (boletines, certificados)</p>
+          </details>
+        </div>
+
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="cerrarModalEstudiante()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA ACTIVIDAD -->
+  <div id="modalNuevaActividad" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg w-full max-w-lg">
+      <div class="bg-green-600 text-white p-4 rounded-t-lg">
+        <h3 class="text-xl font-bold">Nueva Actividad / Tarea</h3>
+      </div>
+      
+      <form id="formNuevaActividad" class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Título de la actividad *</label>
+          <input type="text" id="tituloActividad" required placeholder="Ej: presentacion DIG" class="w-full border rounded px-3 py-2">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Tipo (Dimensión) *</label>
+          <select id="tipoActividad" required class="w-full border rounded px-3 py-2" onchange="actualizarLimiteActividad()">
+            <option value="">Seleccionar...</option>
+            <option value="saber">SABER (Conocimiento - Máx: 45 pts)</option>
+            <option value="hacer">HACER (Práctica - Máx: 40 pts)</option>
+          </select>
+          <p class="text-xs text-gray-500 mt-1">⚠️ SER y AUTOEVALUACIÓN son calificaciones directas (no necesitan actividades)</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Puntaje máximo *</label>
+          <input type="number" id="puntajeActividad" required min="1" class="w-full border rounded px-3 py-2">
+          <p id="infoDisponible" class="text-xs text-gray-500 mt-1"></p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Fecha de la actividad *</label>
+          <input type="date" id="fechaActividad" required class="w-full border rounded px-3 py-2">
+        </div>
+
+        <!-- ✅ CAMPOS: Nivel, Curso, Paralelo -->
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nivel *</label>
+            <select id="nivelActividad" onchange="cargarCursosActividad(); cargarMateriasActividad();" required class="w-full border rounded px-3 py-2">
+              <option value="primaria">Primaria</option>
+              <option value="secundaria" selected>Secundaria</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Curso *</label>
+            <select id="cursoActividad" onchange="cargarMateriasActividad();" required class="w-full border rounded px-3 py-2">
+              <!-- Opciones dinámicas -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Paralelo *</label>
+            <select id="paraleloActividad" required class="w-full border rounded px-3 py-2">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ✅ NUEVO: Selector de Materia -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Materia * <span class="text-xs text-gray-500">(asocia la actividad a una materia)</span></label>
+          <select id="materiaActividad" required class="w-full border rounded px-3 py-2">
+            <option value="">Seleccionar materia...</option>
+          </select>
+          <p class="text-xs text-gray-500 mt-1">📚 Las materias se cargan según el nivel y curso seleccionado. Si no aparece una materia, créala en la pestaña "Materias".</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Descripción (opcional)</label>
+          <textarea id="descripcionActividad" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+
+        <!-- ADJUNTAR CONSIGNA (CLOUDINARY) -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Consigna de la tarea (OPCIONAL - No obligatorio)</label>
+          <button type="button" onclick="adjuntarConsigna()" 
+                  class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-2">
+            📎 Adjuntar Archivo (Opcional)
+          </button>
+          <p class="text-xs text-gray-500 mt-1">
+            <strong>No es obligatorio.</strong> Si ya entregaste la consigna de manera presencial al estudiante, puedes omitir este paso.
+            <br>Si decides adjuntar: Máx. Imágenes 10MB, PDFs 5MB
+          </p>
+          <div id="vistaPreviewArchivo"></div>
+        </div>
+
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="cerrarModalActividad()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+            Crear Actividad
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA/EDITAR MATERIA -->
+  <div id="modalMateria" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg w-full max-w-lg">
+      <div class="bg-indigo-600 text-white p-4 rounded-t-lg">
+        <h3 class="text-xl font-bold" id="tituloModalMateria">Nueva Materia</h3>
+      </div>
+      
+      <form id="formMateria" class="p-6 space-y-4">
+        <input type="hidden" id="materiaId">
+        
+        <div>
+          <label class="block text-sm font-medium mb-1">Nombre de la Materia *</label>
+          <input type="text" id="nombreMateria" required placeholder="Ej: SISTEMAS INFORMÁTICOS" class="w-full border rounded px-3 py-2">
+          <p class="text-xs text-gray-500 mt-1">💡 Puedes agregar todas las materias que necesites sin límite</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nivel *</label>
+            <select id="nivelMateria" required class="w-full border rounded px-3 py-2">
+              <option value="primaria">Primaria</option>
+              <option value="secundaria" selected>Secundaria</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Curso (Opcional)</label>
+            <select id="cursoMateria" class="w-full border rounded px-3 py-2">
+              <option value="">Todos los cursos</option>
+              <option value="1ro_secundaria">1ro Secundaria</option>
+              <option value="2do_secundaria">2do Secundaria</option>
+              <option value="3ro_secundaria">3ro Secundaria</option>
+              <option value="4to_secundaria">4to Secundaria</option>
+              <option value="5to_secundaria">5to Secundaria</option>
+              <option value="6to_secundaria">6to Secundaria</option>
+            </select>
+            <p class="text-xs text-gray-500 mt-1">Dejar en "Todos" si aplica a todo el nivel</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Descripción (Opcional)</label>
+          <textarea id="descripcionMateria" rows="2" placeholder="Ej: Especialidad técnica" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+
+        <!-- ✅ NUEVO: Materia técnica (mezcla paralelos por especialidad) -->
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="esMateriaTecnica" onchange="mostrarCampoEspecialidadMateria()" class="rounded">
+            <span class="text-sm font-medium">Esta es una materia técnica (mezcla paralelos por especialidad)</span>
+          </label>
+          <p class="text-xs text-gray-600 mt-1">Ejemplo: Sistemas Informáticos, Gastronomía, Construcción Civil</p>
+        </div>
+
+        <div id="campoEspecialidadMateria" class="hidden">
+          <label class="block text-sm font-medium mb-1">Especialidad requerida *</label>
+          <select id="especialidadRequeridaMateria" class="w-full border rounded px-3 py-2">
+            <option value="">Seleccionar especialidad...</option>
+            <option value="Sistemas Informáticos">Sistemas Informáticos</option>
+            <option value="Gastronomía">Gastronomía</option>
+            <option value="Construcción Civil">Construcción Civil</option>
+            <option value="Mecánica Automotriz">Mecánica Automotriz</option>
+            <option value="Electrónica">Electrónica</option>
+            <option value="Contabilidad">Contabilidad</option>
+          </select>
+          <p class="text-xs text-gray-500 mt-1">Solo estudiantes con esta especialidad verán esta materia</p>
+        </div>
+
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="cerrarModalMateria()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR ESTUDIANTE -->
+  <div id="modalEditarEstudiante" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="sticky top-0 bg-yellow-600 text-white p-4 rounded-t-lg">
+        <h3 class="text-xl font-bold">Editar Estudiante</h3>
+      </div>
+      
+      <form id="formEditarEstudiante" class="p-6 space-y-4">
+        <input type="hidden" id="editarEstudianteId">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombres *</label>
+            <input type="text" id="editarNombres" required class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Apellidos *</label>
+            <input type="text" id="editarApellidos" required class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">CI</label>
+            <input type="text" id="editarCi" class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">RUDE</label>
+            <input type="text" id="editarRude" class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Teléfono</label>
+            <input type="tel" id="editarTelefono" class="w-full border rounded px-3 py-2">
+          </div>
+        </div>
+
+        <!-- Campos de nivel, curso, paralelo -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nivel *</label>
+            <select id="editarNivel" required class="w-full border rounded px-3 py-2" onchange="cargarCursosEditar()">
+              <option value="">Seleccionar...</option>
+              <option value="primaria">Primaria</option>
+              <option value="secundaria">Secundaria</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Curso *</label>
+            <select id="editarCurso" required class="w-full border rounded px-3 py-2" onchange="mostrarCampoEspecialidadEditar()">
+              <option value="">Seleccionar...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Paralelo *</label>
+            <select id="editarParalelo" required class="w-full border rounded px-3 py-2">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Campo especialidad (solo para 4to, 5to, 6to secundaria) -->
+        <div id="campoEspecialidadEditar" class="hidden">
+          <label class="block text-sm font-medium mb-1">Especialidad Técnica *</label>
+          <select id="editarEspecialidad" class="w-full border rounded px-3 py-2">
+            <option value="">Seleccionar...</option>
+            <option value="Sistemas Informáticos">Sistemas Informáticos</option>
+            <option value="Gastronomía">Gastronomía</option>
+            <option value="Construcción Civil">Construcción Civil</option>
+            <option value="Mecánica Automotriz">Mecánica Automotriz</option>
+            <option value="Electrónica">Electrónica</option>
+            <option value="Contabilidad">Contabilidad</option>
+          </select>
+        </div>
+
+        <!-- ✅ DATOS DEL APODERADO (OPCIONALES) -->
+        <div class="border-t pt-4 mt-4">
+          <h4 class="font-semibold text-gray-700 mb-3">👨‍👩‍👦 Datos del Apoderado (Opcional)</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Nombre completo</label>
+              <input type="text" id="editarNombreApoderado" class="w-full border rounded px-3 py-2" placeholder="María López">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Teléfono/Celular</label>
+              <input type="tel" id="editarTelefonoApoderado" class="w-full border rounded px-3 py-2" placeholder="72345678">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Relación</label>
+              <select id="editarRelacionApoderado" class="w-full border rounded px-3 py-2">
+                <option value="Padre">Padre</option>
+                <option value="Madre">Madre</option>
+                <option value="Tutor">Tutor/a</option>
+                <option value="Abuelo/a">Abuelo/a</option>
+                <option value="Tío/a">Tío/a</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-xs text-gray-500 mt-2">💡 Estos datos se usan para contacto en emergencias y documentos oficiales</p>
+        </div>
+
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="cerrarModalEditarEstudiante()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded">
+            Actualizar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL REGISTRO SEGUIMIENTO PEDAGÓGICO -->
+  <!-- ============================================ -->
+  <div id="modalSeguimiento" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="bg-blue-600 text-white p-4 rounded-t-lg">
+        <h3 class="text-xl font-bold">📘 Registro de Seguimiento Pedagógico</h3>
+      </div>
+      
+      <form id="formSeguimiento" class="p-6 space-y-4">
+        <!-- Estudiante -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Estudiante *</label>
+          <select id="estudianteSeguimiento" required class="w-full border rounded px-3 py-2">
+            <option value="">Seleccionar estudiante...</option>
+          </select>
+        </div>
+
+        <!-- Fecha y Tipo de Evento -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Fecha *</label>
+            <input type="date" id="fechaSeguimiento" required class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Tipo de evento</label>
+            <select id="tipoEvento" class="w-full border rounded px-3 py-2">
+              <option value="clase_regular">Clase regular</option>
+              <option value="incidente">Incidente</option>
+              <option value="logro_destacado">Logro destacado</option>
+              <option value="alerta">Alerta</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Indicadores (Escala 1-4) -->
+        <div class="border rounded p-4 bg-gray-50">
+          <h4 class="font-bold mb-3">Indicadores de Desarrollo (1-4) - Opcional</h4>
+          <p class="text-xs text-gray-600 mb-3">
+            1 = No logrado | 2 = Avance inicial | 3 = En proceso | 4 = Logrado
+          </p>
+          
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm mb-1">⏰ Puntualidad</label>
+              <select id="indicadorPuntualidad" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">🧠 Atención en clase</label>
+              <select id="indicadorAtencion" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">📋 Responsabilidad</label>
+              <select id="indicadorResponsabilidad" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">🤝 Cooperación</label>
+              <select id="indicadorCooperacion" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">🙋 Participación</label>
+              <select id="indicadorParticipacion" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">🤲 Respeto</label>
+              <select id="indicadorRespeto" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">💬 Comunicación</label>
+              <select id="indicadorComunicacion" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm mb-1">😊 Autocontrol emocional</label>
+              <select id="indicadorAutocontrol" class="w-full border rounded px-2 py-1 text-sm">
+                <option value="">No registrar</option>
+                <option value="1">1 - No logrado</option>
+                <option value="2">2 - Avance inicial</option>
+                <option value="3">3 - En proceso</option>
+                <option value="4">4 - Logrado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Observación (Campo más importante) -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Observación *</label>
+          <textarea id="observacionSeguimiento" required rows="5" 
+            class="w-full border rounded px-3 py-2" 
+            placeholder="Describa en detalle lo observado: comportamiento, actitudes, situaciones especiales, contexto familiar, necesidades detectadas, acciones tomadas, etc."></textarea>
+          <p class="text-xs text-gray-500 mt-1">💡 Este campo es el más importante. Sea específico y objetivo.</p>
+        </div>
+
+        <!-- Botones -->
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="cerrarModalSeguimiento()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+            💾 Guardar Registro
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL GESTIÓN USUARIOS -->
+  <!-- ============================================ -->
+  <div id="modalUsuario" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-screen overflow-y-auto">
+      <div class="p-6">
+        <h3 class="text-xl font-bold mb-4" id="tituloModalUsuario">Nuevo Usuario</h3>
+        
+        <form id="formUsuario">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Nombre completo *</label>
+              <input type="text" id="nombreUsuario" required class="w-full border rounded px-3 py-2">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">Usuario (para login) *</label>
+              <input type="text" id="usuarioLogin" required class="w-full border rounded px-3 py-2">
+              <p class="text-xs text-gray-500 mt-1">Ejemplo: director1, secretaria1, profesor_juan</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">Contraseña *</label>
+              <input type="password" id="passwordUsuario" required class="w-full border rounded px-3 py-2">
+              <p class="text-xs text-gray-500 mt-1">Mínimo 6 caracteres</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">Rol *</label>
+              <select id="rolUsuario" required onchange="mostrarCamposProfesor()" class="w-full border rounded px-3 py-2">
+                <option value="">Seleccionar rol...</option>
+                <option value="director">🎓 Director - Acceso completo</option>
+                <option value="secretaria">📋 Secretaria - Gestión administrativa</option>
+                <option value="profesor">👨‍🏫 Profesor - Solo sus materias</option>
+              </select>
+            </div>
+
+            <div id="camposProfesor" class="hidden">
+              <label class="block text-sm font-medium mb-1">Materias asignadas</label>
+              <div id="listaMaterias" class="space-y-2 max-h-40 overflow-y-auto border rounded p-2">
+                <!-- Se llena dinámicamente -->
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Selecciona las materias que impartirá el profesor</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">Email (opcional)</label>
+              <input type="email" id="emailUsuario" class="w-full border rounded px-3 py-2">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">Teléfono (opcional)</label>
+              <input type="tel" id="telefonoUsuario" class="w-full border rounded px-3 py-2">
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-4">
+            <button type="button" onclick="cerrarModalUsuario()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+              Cancelar
+            </button>
+            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+              Guardar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO AVISO -->
+  <div id="modalNuevoAviso" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="bg-yellow-500 text-white px-6 py-4 rounded-t-lg">
+        <h3 class="text-xl font-bold">📢 Nuevo Aviso Oficial</h3>
+      </div>
+
+      <form id="formNuevoAviso" onsubmit="guardarAviso(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Título del Aviso *</label>
+          <input type="text" id="tituloAviso" required class="w-full border rounded px-3 py-2" placeholder="Ej: Reunión de Padres de Familia">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Descripción *</label>
+          <textarea id="descripcionAviso" required rows="4" class="w-full border rounded px-3 py-2" placeholder="Detalle del aviso..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Fecha del Aviso *</label>
+          <input type="date" id="fechaAviso" required class="w-full border rounded px-3 py-2">
+        </div>
+
+        <div class="flex items-center gap-4">
+          <label class="flex items-center">
+            <input type="checkbox" id="avisoDestacado" class="mr-2">
+            <span class="text-sm">⭐ Marcar como destacado</span>
+          </label>
+          <label class="flex items-center">
+            <input type="checkbox" id="avisoUrgente" class="mr-2">
+            <span class="text-sm">🔴 Marcar como urgente</span>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Documento PDF (Opcional)</label>
+          <input type="file" id="documentoAviso" accept=".pdf" class="w-full border rounded px-3 py-2">
+          <p class="text-xs text-gray-500 mt-1">Convocatoria, circular o documento oficial (Máx. 5MB)</p>
+        </div>
+
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="cerrarModalAviso()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded">
+            Publicar Aviso
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script type="module" src="./js/admin/dashboard-main.js"></script>
+</body>
+</html>

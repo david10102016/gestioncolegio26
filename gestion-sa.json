@@ -1,0 +1,32 @@
+const admin = require('firebase-admin');
+
+const oldServiceAccount = require('./old-key.json');
+const newServiceAccount = require('./new-key.json');
+
+const oldApp = admin.initializeApp({
+  credential: admin.credential.cert(oldServiceAccount)
+}, 'old');
+
+const newApp = admin.initializeApp({
+  credential: admin.credential.cert(newServiceAccount)
+}, 'new');
+
+const oldDB = oldApp.firestore();
+const newDB = newApp.firestore();
+
+async function migrate() {
+  const collections = ['avisos', 'colegios', 'gestion_estado', 'horarios', 'logs_seguridad', 'materias', 'usuarios_admin'];
+  
+  for (const collectionName of collections) {
+    console.log(`Migrando: ${collectionName}...`);
+    const snapshot = await oldDB.collection(collectionName).get();
+    for (const doc of snapshot.docs) {
+      await newDB.collection(collectionName).doc(doc.id).set(doc.data());
+      console.log(`  ✓ ${doc.id}`);
+    }
+  }
+  console.log('✅ Migración completa');
+  process.exit(0);
+}
+
+migrate().catch(console.error);

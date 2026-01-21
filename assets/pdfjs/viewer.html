@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Visor PDF</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    #pdf-viewer { width: 100vw; height: 100vh; border: none; }
+  </style>
+</head>
+<body>
+  <iframe id="pdf-viewer" src="" allowfullscreen></iframe>
+  <script>
+    // Obtener el parámetro ?file=URL
+    const params = new URLSearchParams(window.location.search);
+    const fileUrl = params.get('file');
+    if (fileUrl) {
+      document.getElementById('pdf-viewer').src = fileUrl;
+    } else {
+      document.body.innerHTML = '<h2>No se proporcionó PDF</h2>';
+    }
+  </script>
+</body>
+</html>

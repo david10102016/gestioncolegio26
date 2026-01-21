@@ -1,0 +1,292 @@
+/* ============================================
+   ESTILOS PARA PDF DE SEGUIMIENTO PEDAGÓGICO
+   ============================================ */
+
+/* Variables de color */
+:root {
+  --color-primario: #2563eb;
+  --color-secundario: #64748b;
+  --color-exito: #10b981;
+  --color-advertencia: #f59e0b;
+  --color-peligro: #ef4444;
+  --color-fondo: #f8fafc;
+  --color-borde: #e2e8f0;
+}
+
+/* Contenedor principal del PDF */
+.pdf-seguimiento {
+  font-family: 'Arial', sans-serif;
+  max-width: 210mm;
+  margin: 0 auto;
+  background: white;
+  padding: 20mm;
+  box-sizing: border-box;
+}
+
+/* Encabezado del reporte */
+.pdf-seguimiento-header {
+  border-bottom: 3px solid var(--color-primario);
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.pdf-seguimiento-titulo {
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--color-primario);
+  margin: 0 0 5px 0;
+}
+
+.pdf-seguimiento-subtitulo {
+  font-size: 14px;
+  color: var(--color-secundario);
+  margin: 0;
+}
+
+/* Información del estudiante */
+.pdf-info-estudiante {
+  background: var(--color-fondo);
+  border-left: 4px solid var(--color-primario);
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+
+.pdf-info-estudiante h3 {
+  font-size: 18px;
+  margin: 0 0 10px 0;
+  color: var(--color-primario);
+}
+
+.pdf-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.pdf-info-item {
+  font-size: 13px;
+}
+
+.pdf-info-item strong {
+  color: var(--color-secundario);
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+/* Resumen de indicadores */
+.pdf-indicadores-resumen {
+  margin-bottom: 25px;
+}
+
+.pdf-indicadores-resumen h3 {
+  font-size: 16px;
+  color: var(--color-primario);
+  margin: 0 0 15px 0;
+  border-bottom: 2px solid var(--color-borde);
+  padding-bottom: 8px;
+}
+
+.pdf-indicadores-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.pdf-indicador-item {
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pdf-indicador-nombre {
+  font-size: 13px;
+  color: var(--color-secundario);
+  font-weight: 500;
+}
+
+.pdf-indicador-valor {
+  font-size: 18px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* Semáforo de indicadores */
+.nivel-emergente {
+  background: #fee2e2;
+  color: var(--color-peligro);
+}
+
+.nivel-desarrollo {
+  background: #fef3c7;
+  color: var(--color-advertencia);
+}
+
+.nivel-esperado {
+  background: #d1fae5;
+  color: var(--color-exito);
+}
+
+.nivel-destacado {
+  background: #dbeafe;
+  color: var(--color-primario);
+}
+
+/* Tabla de historial */
+.pdf-historial {
+  margin-top: 25px;
+}
+
+.pdf-historial h3 {
+  font-size: 16px;
+  color: var(--color-primario);
+  margin: 0 0 15px 0;
+  border-bottom: 2px solid var(--color-borde);
+  padding-bottom: 8px;
+}
+
+.pdf-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.pdf-tabla thead {
+  background: var(--color-primario);
+  color: white;
+}
+
+.pdf-tabla th {
+  padding: 10px 8px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.pdf-tabla td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: top;
+}
+
+.pdf-tabla tbody tr:hover {
+  background: var(--color-fondo);
+}
+
+.pdf-evento-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.evento-clase_regular {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.evento-incidente {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.evento-logro_destacado {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.evento-alerta {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+/* Observaciones en tabla */
+.pdf-observacion {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #334155;
+  max-width: 350px;
+}
+
+/* Pie de página */
+.pdf-footer {
+  margin-top: 30px;
+  padding-top: 15px;
+  border-top: 1px solid var(--color-borde);
+  text-align: center;
+  font-size: 10px;
+  color: var(--color-secundario);
+}
+
+/* Sección de estadísticas */
+.pdf-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.pdf-stat-card {
+  background: var(--color-fondo);
+  border-radius: 6px;
+  padding: 15px;
+  text-align: center;
+  border: 1px solid var(--color-borde);
+}
+
+.pdf-stat-numero {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--color-primario);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.pdf-stat-label {
+  font-size: 12px;
+  color: var(--color-secundario);
+  text-transform: uppercase;
+}
+
+/* Estilos de impresión */
+@media print {
+  .pdf-seguimiento {
+    padding: 10mm;
+  }
+  
+  .pdf-tabla {
+    page-break-inside: auto;
+  }
+  
+  .pdf-tabla tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+  
+  .pdf-indicadores-resumen,
+  .pdf-info-estudiante {
+    page-break-inside: avoid;
+  }
+}
+
+/* Responsive para vista previa */
+@media screen and (max-width: 768px) {
+  .pdf-info-grid,
+  .pdf-indicadores-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .pdf-estadisticas {
+    grid-template-columns: 1fr;
+  }
+}

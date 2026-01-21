@@ -1,0 +1,21 @@
+{
+  "name": "sistema-colegios-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "create-admin": "node create_admin_user.js",
+    "create-admin-doc": "node create_admin_doc.js"
+  },
+  "dependencies": {
+    "axios": "^1.4.0",
+    "cloudinary": "^1.30.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "morgan": "^1.10.0",
+    "cors": "^2.8.5",
+    "firebase-admin": "^11.9.0",
+    "minimist": "^1.2.8"
+  }
+}

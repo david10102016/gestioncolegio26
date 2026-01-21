@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============================================
+    // FUNCIONES DE AYUDA
+    // ============================================
+    
+    // Usuario autenticado
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Verificar si es admin
+    function isAdmin() {
+      return isAuthenticated() && (
+             (
+               exists(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)).data.activo == true
+             ) ||
+             (
+               exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+             )
+           );
+    }
+    
+    // Verificar si es director
+    function isDirector() {
+      return isAdmin() && (
+             (
+               exists(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)).data.rol == 'director'
+             ) ||
+             (
+               exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'director'
+             )
+           );
+    }
+    
+    // Verificar si es profesor
+    function isProfesor() {
+      return isAdmin() && (
+             (
+               exists(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)).data.rol == 'profesor'
+             ) ||
+             (
+               exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'profesor'
+             )
+           );
+    }
+    
+    // Verificar si pertenece al mismo colegio
+    function mismoColegio(colegioId) {
+      return isAdmin() && (
+             (
+               exists(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/usuarios_admin/$(request.auth.uid)).data.colegio == colegioId
+             ) ||
+             (
+               exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.colegio == colegioId
+             )
+           );
+    }
+    
+    // ============================================
+    // REGLAS POR COLECCIÓN
+    // ============================================
+    
+    // COLEGIOS - Solo lectura para autenticados, escritura para directores
+    match /colegios/{colegioId} {
+      allow read: if isAuthenticated();
+      allow write: if isDirector();
+    }
+    
+    // ESTUDIANTES - Admins pueden gestionar, estudiantes leen solo sus datos
+    match /estudiantes/{estudianteId} {
+      allow read: if isAuthenticated() && 
+                     (isAdmin() || request.auth.uid == estudianteId);
+      allow create, update: if isAdmin();
+      allow delete: if isDirector();
+    }
+    
+    // USUARIOS ADMINISTRATIVOS - Solo directores gestionan
+    match /usuarios_admin/{userId} {
+      allow read: if isAuthenticated() && 
+                     (isDirector() || request.auth.uid == userId);
+      allow create, update, delete: if isDirector();
+    }
+    
+    // MATERIAS - Lectura todos, escritura admins
+    match /materias/{materiaId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // ACTIVIDADES - Lectura todos, escritura admins
+    match /actividades/{actividadId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin();
+      allow delete: if isDirector();
+    }
+    
+    // CALIFICACIONES - Lectura todos autenticados, escritura admins
+    match /calificaciones/{calificacionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // ASISTENCIAS - Lectura todos, escritura admins
+    match /asistencias/{asistenciaId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // SEGUIMIENTO PEDAGÓGICO - Lectura todos, escritura admins
+    match /seguimiento_pedagogico/{registroId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // ALERTAS ACADÉMICAS - Lectura todos, escritura admins
+    match /alertas_academicas/{alertaId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // PLANES DE REFUERZO - Lectura todos, escritura admins
+    match /planes_refuerzo/{planId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // RECONOCIMIENTOS - Lectura todos, escritura admins
+    match /reconocimientos/{reconocimientoId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // GESTIÓN DE ESTADO - Lectura todos, escritura solo directores
+    match /gestion_estado/{estadoId} {
+      allow read: if isAuthenticated();
+      allow write: if isDirector();
+    }
+    
+    // HORARIOS - TEMPORAL: Acceso público total
+    match /horarios/{horarioId} {
+      allow read: if true;               // público
+      allow create, update, delete: if isAdmin(); // solo admins pueden modificar horarios
+    }
+    
+    // AVISOS - Lectura pública, solo admins escriben
+    match /avisos/{avisoId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if isDirector();
+    }
+    
+    // Bloquear cualquier otra colección no especificada
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

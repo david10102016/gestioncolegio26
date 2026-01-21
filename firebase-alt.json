@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "gestioncolegio-325df-alt",
+    "public": "public-test",
+    "ignore": ["firebase-alt.json","**/.*","**/node_modules/**"],
+    "rewrites": [ { "source": "**", "destination": "/index.html" } ]
+  }
+}

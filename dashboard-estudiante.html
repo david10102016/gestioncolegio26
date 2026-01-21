@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil - Estudiante</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <link rel="stylesheet" href="css/registro-telegram.css">
+</head>
+<body class="bg-gray-100">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-600 text-white p-4 shadow-lg">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-xl font-bold">🎓 Mi Perfil</h1>
+      <div class="flex items-center gap-4">
+        <span id="nombreEstudiante" class="text-sm"></span>
+        <button onclick="cerrarSesion()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded">
+          Salir
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <div class="container mx-auto p-4 max-w-6xl">
+
+    <!-- 🌟 RECONOCIMIENTOS POR EXCELENCIA (NUEVO - PRIORIDAD) -->
+    <div id="reconocimientoExcelencia" class="mb-6"></div>
+
+    <!-- 🚨 ALERTAS ACADÉMICAS (NUEVO - PRIORIDAD) -->
+    <div id="alertasAcademicas" class="mb-6"></div>
+
+    <!-- ALERTAS URGENTES -->
+    <div id="alertasContainer" class="mb-6"></div>
+
+    <!-- DATOS DEL ESTUDIANTE -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold">📋 Mis Datos</h2>
+        <div class="flex gap-2">
+          <button onclick="descargarMiBoletinOficial()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded font-semibold">
+            📄 Descargar Mi Boletín Oficial
+          </button>
+          <button onclick="mostrarModalCambiarPassword()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+            Cambiar Contraseña
+          </button>
+          <button onclick="abrirModalTelegram()" class="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white px-4 py-2 rounded shadow-lg">
+            📱 Configurar Telegram
+          </button>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <p class="text-gray-600">Nombre Completo:</p>
+          <p id="nombreCompleto" class="font-semibold text-lg"></p>
+        </div>
+        <div>
+          <p class="text-gray-600">CI:</p>
+          <p id="ciEstudiante" class="font-semibold"></p>
+        </div>
+        <div>
+          <p class="text-gray-600">Colegio:</p>
+          <p id="colegioEstudiante" class="font-semibold"></p>
+        </div>
+        <div>
+          <p class="text-gray-600">Curso:</p>
+          <p id="cursoEstudiante" class="font-semibold"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTAS TRIMESTRALES -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-2xl font-bold mb-4">📊 Mis Calificaciones</h2>
+      
+      <!-- Trimestre 1 -->
+      <div id="trimestre1" class="mb-4">
+        <h3 class="text-xl font-semibold">Primer Trimestre</h3>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-2" id="notasQ1">
+          <div class="bg-blue-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">SER</p>
+            <p id="notaSerQ1" class="text-2xl font-bold text-blue-600">0</p>
+            <p class="text-xs text-gray-500">/ 5</p>
+          </div>
+          <div class="bg-green-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">SABER</p>
+            <p id="notaSaberQ1" class="text-2xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-500">/ 45</p>
+          </div>
+          <div class="bg-yellow-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">HACER</p>
+            <p id="notaHacerQ1" class="text-2xl font-bold text-yellow-600">0</p>
+            <p class="text-xs text-gray-500">/ 40</p>
+          </div>
+
+          <div class="bg-red-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">AUTOEVAL.</p>
+            <p id="notaAutoQ1" class="text-2xl font-bold text-red-600">0</p>
+            <p class="text-xs text-gray-500">/ 5</p>
+          </div>
+        </div>
+        <div class="bg-gray-100 p-4 rounded text-center">
+          <p>Promedio Q1: <span id="promedioQ1" class="font-bold">0</span>/100 - <span id="estadoQ1"></span></p>
+        </div>
+      </div>
+
+      <!-- Trimestre 2 -->
+      <div id="trimestre2" class="mb-4">
+        <h3 class="text-xl font-semibold">Segundo Trimestre</h3>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-2" id="notasQ2">
+          <div class="bg-blue-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">SER</p>
+            <p id="notaSerQ2" class="text-2xl font-bold text-blue-600">0</p>
+            <p class="text-xs text-gray-500">/ 5</p>
+          </div>
+          <div class="bg-green-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">SABER</p>
+            <p id="notaSaberQ2" class="text-2xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-500">/ 45</p>
+          </div>
+          <div class="bg-yellow-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">HACER</p>
+            <p id="notaHacerQ2" class="text-2xl font-bold text-yellow-600">0</p>
+            <p class="text-xs text-gray-500">/ 40</p>
+          </div>
+
+          <div class="bg-red-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">AUTOEVAL.</p>
+            <p id="notaAutoQ2" class="text-2xl font-bold text-red-600">0</p>
+            <p class="text-xs text-gray-500">/ 5</p>
+          </div>
+        </div>
+        <div class="bg-gray-100 p-4 rounded text-center">
+          <p>Promedio Q2: <span id="promedioQ2" class="font-bold">0</span>/100 - <span id="estadoQ2"></span></p>
+        </div>
+      </div>
+
+      <!-- Trimestre 3 (actual) -->
+      <div id="trimestre3" class="mb-4">
+        <h3 class="text-xl font-semibold">Tercer Trimestre (Actual)</h3>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-2" id="notasQ3">
+          <div class="bg-blue-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">SER</p>
+            <p id="notaSerQ3" class="text-2xl font-bold text-blue-600">0</p>
+            <p class="text-xs text-gray-500">/ 5</p>
+          </div>
+          <div class="bg-green-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">SABER</p>
+            <p id="notaSaberQ3" class="text-2xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-500">/ 45</p>
+          </div>
+          <div class="bg-yellow-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">HACER</p>
+            <p id="notaHacerQ3" class="text-2xl font-bold text-yellow-600">0</p>
+            <p class="text-xs text-gray-500">/ 40</p>
+          </div>
+
+          <div class="bg-red-50 p-4 rounded text-center">
+            <p class="text-gray-600 text-sm">AUTOEVAL.</p>
+            <p id="notaAutoQ3" class="text-2xl font-bold text-red-600">0</p>
+            <p class="text-xs text-gray-500">/ 5</p>
+          </div>
+        </div>
+        <div class="bg-gray-100 p-4 rounded text-center">
+          <p>Promedio Q3: <span id="promedioQ3" class="font-bold">0</span>/100 - <span id="estadoQ3"></span></p>
+        </div>
+      </div>
+
+      <!-- Nota Anual -->
+      <div id="notaAnual" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-6 rounded-lg text-center mt-4">
+        <p class="text-lg">🏆 Nota Anual</p>
+        <p id="notaAnualValor" class="text-5xl font-bold">0</p>
+        <p id="notaAnualEstado" class="mt-2 text-xl font-semibold"></p>
+      </div>
+    </div>
+
+    <!-- ASISTENCIA -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-2xl font-bold mb-4">📅 Mi Asistencia</h2>
+      
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+        <div class="bg-green-50 p-4 rounded text-center">
+          <p class="text-3xl">✅</p>
+          <p id="asistencias" class="text-2xl font-bold text-green-600">0</p>
+          <p class="text-sm text-gray-600">Asistencias</p>
+        </div>
+        <div class="bg-red-50 p-4 rounded text-center">
+          <p class="text-3xl">❌</p>
+          <p id="faltas" class="text-2xl font-bold text-red-600">0</p>
+          <p class="text-sm text-gray-600">Faltas</p>
+        </div>
+        <div class="bg-yellow-50 p-4 rounded text-center">
+          <p class="text-3xl">⏰</p>
+          <p id="retrasos" class="text-2xl font-bold text-yellow-600">0</p>
+          <p class="text-sm text-gray-600">Retrasos</p>
+        </div>
+        <div class="bg-blue-50 p-4 rounded text-center">
+          <p class="text-3xl">📄</p>
+          <p id="licencias" class="text-2xl font-bold text-blue-600">0</p>
+          <p class="text-sm text-gray-600">Licencias</p>
+        </div>
+      </div>
+
+      <div class="bg-gray-100 p-4 rounded">
+        <div class="flex justify-between items-center">
+          <span class="font-semibold">Porcentaje de Asistencia:</span>
+          <span id="porcentajeAsistencia" class="text-2xl font-bold text-green-600">0%</span>
+        </div>
+        <div class="w-full bg-gray-300 rounded-full h-4 mt-2">
+          <div id="barraAsistencia" class="bg-green-500 h-4 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL DE CALIFICACIONES -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-2xl font-bold mb-4">📚 Historial de Calificaciones</h2>
+      
+      <!-- Selector de trimestres -->
+      <div class="mb-4">
+        <label for="selectTrimestre" class="block text-sm font-medium text-gray-700">Seleccionar Trimestre:</label>
+        <select id="selectTrimestre" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+          <option value="1">Trimestre 1</option>
+          <option value="2">Trimestre 2</option>
+          <option value="3" selected>Trimestre 3</option>
+        </select>
+      </div>
+
+      <div id="historialContainer" class="space-y-4"></div>
+    </div>
+
+  </div>
+
+  <!-- MODAL CAMBIAR CONTRASEÑA -->
+  <div id="modalCambiarPassword" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md">
+      <h3 class="text-xl font-bold mb-4">Cambiar Contraseña</h3>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Contraseña Actual</label>
+          <input type="password" id="passwordActual" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Nueva Contraseña</label>
+          <input type="password" id="passwordNueva" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Confirmar Nueva Contraseña</label>
+          <input type="password" id="passwordConfirmar" class="w-full border rounded px-3 py-2">
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-6">
+        <button onclick="cerrarModalPassword()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+          Cancelar
+        </button>
+        <button onclick="cambiarPassword()" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+          Cambiar
+        </button>
+        
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- MODAL REGISTRO TELEGRAM -->
+<div id="modalTelegram" class="modal-telegram">
+  <div class="modal-contenido">
+    <div class="modal-header">
+      <h2>📱 Configurar Notificaciones Telegram</h2>
+      <button onclick="cerrarModalTelegram()" class="btn-cerrar">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="info-estudiante">
+        <strong>Tu CI:</strong> <span id="ciEstudianteTelegram">-</span>
+      </div>
+
+      <div id="chatIdActual" class="chat-id-actual" style="display: none;">
+        <div class="alerta-info">
+          ℹ️ Ya tienes un Chat ID registrado: <strong id="chatIdActualValor"></strong>
+          <br /><small>Puedes actualizarlo ingresando uno nuevo abajo</small>
+        </div>
+      </div>
+
+      <div class="instrucciones">
+        <h3>📋 Instrucciones:</h3>
+        <ol>
+          <li>Abre <strong>Telegram</strong> en tu celular</li>
+          <li>En el buscador, escribe: <strong>@userinfobot</strong> 
+            <button id="btnCopiar" onclick="copiarEjemplo()" class="btn-copiar">Copiar</button>
+          </li>
+          <li>Presiona <strong>"Start"</strong> o escribe <code>/start</code></li>
+          <li>El bot te mostrará tu ID único, ejemplo: <strong>"Id: 5541427586"</strong></li>
+          <li>Copia SOLO tu número (será diferente al ejemplo) y pégalo aquí abajo ⬇️</li>
+        </ol>
+      </div>
+
+      <div class="form-group">
+        <label for="chatIdInput">
+          <strong>Tu Chat ID de Telegram:</strong>
+        </label>
+        <input
+          type="text" 
+          id="chatIdInput" 
+          placeholder="Ejemplo: 5541427586" 
+          maxlength="15" />
+        <small class="ayuda-texto">Solo números, sin espacios ni letras</small>
+      </div>
+
+      <div id="mensajeEstado" class="mensaje-estado" style="display: none;"></div>
+
+      <button id="btnRegistrar" onclick="registrarChatId()" class="btn-registrar">
+        Registrar
+      </button>
+    </div>
+  </div>
+</div>  
+ <script type="module">
+    import { verificarSesion, logout } from './js/auth/auth.js';
+    import { cargarDashboardEstudiante, cambiarPasswordEstudiante } from './js/estudiante/ver-datos.js';
+    import { alertaExito, alertaError, mostrarLoading, cerrarLoading } from './js/utils/helpers.js';
+    
+    // IMPORTS DE TELEGRAM
+    import { 
+      abrirModalTelegram, 
+      cerrarModalTelegram, 
+      registrarChatId,
+      copiarEjemplo
+    } from './js/estudiante/registro-telegram.js';
+
+    // Verificar sesión
+    const sesion = verificarSesion();
+    if (!sesion || sesion.rol !== 'estudiante') {
+      window.location.href = 'index.html';
+    }
+
+    // Variables globales
+    let datosEstudiante = null;
+
+    // FUNCIONES GLOBALES PARA TELEGRAM
+    window.abrirModalTelegram = abrirModalTelegram;
+    window.cerrarModalTelegram = cerrarModalTelegram;
+    window.registrarChatId = registrarChatId;
+    window.copiarEjemplo = copiarEjemplo;
+
+    // Cerrar modal al hacer clic fuera
+    document.getElementById('modalTelegram')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modalTelegram') {
+        cerrarModalTelegram();
+      }
+    });
+
+    // Cargar datos al iniciar
+    window.addEventListener('DOMContentLoaded', async () => {
+      mostrarLoading('Cargando tus datos...');
+      
+      try {
+        const datos = await cargarDashboardEstudiante(sesion.estudianteId);
+        datosEstudiante = datos;
+        
+        renderizarDatos(datos);
+        
+        // Verificar si es estudiante sobresaliente (96-100 puntos)
+        const promedioMasAlto = Math.max(
+          datos.promedios[0]?.promedioTrimestral || 0,
+          datos.promedios[1]?.promedioTrimestral || 0,
+          datos.promedios[2]?.promedioTrimestral || 0
+        );
+        if (promedioMasAlto >= 96) {
+          renderizarReconocimientoExcelencia(promedioMasAlto, datos.promedios);
+        }
+        
+        // Renderizar alertas de materias en riesgo
+        if (datos.materiasEnRiesgo && datos.materiasEnRiesgo.length > 0) {
+          renderizarAlertasAcademicas(datos.materiasEnRiesgo);
+        }
+        await renderizarHistorialCalificaciones(sesion.estudianteId, datosEstudiante.estudiante.colegio);
+        cerrarLoading();
+      } catch (error) {
+        cerrarLoading();
+        alertaError('Error al cargar los datos');
+        console.error(error);
+      }
+    });
+
+    // Renderizar datos
+    function renderizarDatos(datos) {
+      const { estudiante, promedios, asistencia, alertas } = datos;
+
+      // Datos personales
+      document.getElementById('nombreEstudiante').textContent = `${estudiante.nombres} ${estudiante.apellidos}`;
+      document.getElementById('nombreCompleto').textContent = `${estudiante.nombres} ${estudiante.apellidos}`;
+      document.getElementById('ciEstudiante').textContent = estudiante.ci || 'No registrado';
+      document.getElementById('colegioEstudiante').textContent = estudiante.colegio;
+      document.getElementById('cursoEstudiante').textContent = estudiante.curso;
+
+      // Notas por trimestre
+      const [q1, q2, q3] = promedios;
+      if (q1) {
+        document.getElementById('notaSerQ1').textContent = q1.ser;
+        document.getElementById('notaSaberQ1').textContent = q1.saber;
+        document.getElementById('notaHacerQ1').textContent = q1.hacer;
+        document.getElementById('notaAutoQ1').textContent = q1.autoevaluacion;
+        document.getElementById('promedioQ1').textContent = q1.promedioTrimestral;
+        document.getElementById('estadoQ1').textContent = q1.estado;
+      }
+      if (q2) {
+        document.getElementById('notaSerQ2').textContent = q2.ser;
+        document.getElementById('notaSaberQ2').textContent = q2.saber;
+        document.getElementById('notaHacerQ2').textContent = q2.hacer;
+        document.getElementById('notaAutoQ2').textContent = q2.autoevaluacion;
+        document.getElementById('promedioQ2').textContent = q2.promedioTrimestral;
+        document.getElementById('estadoQ2').textContent = q2.estado;
+      }
+      if (q3) {
+        document.getElementById('notaSerQ3').textContent = q3.ser;
+        document.getElementById('notaSaberQ3').textContent = q3.saber;
+        document.getElementById('notaHacerQ3').textContent = q3.hacer;
+        document.getElementById('notaAutoQ3').textContent = q3.autoevaluacion;
+        document.getElementById('promedioQ3').textContent = q3.promedioTrimestral;
+        document.getElementById('estadoQ3').textContent = q3.estado;
+      }
+
+      // Nota anual
+      const notaAnual = datos.notaAnual;
+      if (notaAnual) {
+        document.getElementById('notaAnualValor').textContent = notaAnual.promedio;
+        document.getElementById('notaAnualEstado').textContent = notaAnual.estado;
+      } else {
+        document.getElementById('notaAnualValor').textContent = 'En proceso...';
+        document.getElementById('notaAnualEstado').textContent = '';
+      }
+
+      // Asistencia
+      document.getElementById('asistencias').textContent = asistencia.A;
+      document.getElementById('faltas').textContent = asistencia.F;
+      document.getElementById('retrasos').textContent = asistencia.R;
+      document.getElementById('licencias').textContent = asistencia.L;
+      document.getElementById('porcentajeAsistencia').textContent = `${asistencia.porcentaje}%`;
+      document.getElementById('barraAsistencia').style.width = `${asistencia.porcentaje}%`;
+
+      // Alertas
+      renderizarAlertas(alertas);
+    }
+
+    // Renderizar alertas
+    function renderizarAlertas(alertas) {
+      const container = document.getElementById('alertasContainer');
+      container.innerHTML = '';
+
+      if (alertas.length === 0) {
+        container.innerHTML = `
+          <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded">
+            <p class="font-bold">🎉 ¡Todo al día!</p>
+            <p>No tienes alertas pendientes.</p>
+          </div>
+        `;
+        return;
+      }
+
+      alertas.forEach(alerta => {
+        const colorClass = alerta.tipo === 'danger' ? 'red' : alerta.tipo === 'warning' ? 'yellow' : 'blue';
+        
+        container.innerHTML += `
+          <div class="bg-${colorClass}-100 border-l-4 border-${colorClass}-500 text-${colorClass}-700 p-4 rounded mb-2">
+            <p class="font-bold">${alerta.icono} ${alerta.mensaje}</p>
+          </div>
+        `;
+      });
+    }
+
+    // Renderizar alertas académicas (materias en riesgo)
+    function renderizarAlertasAcademicas(materiasEnRiesgo) {
+      const container = document.getElementById('alertasAcademicas');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!materiasEnRiesgo || materiasEnRiesgo.length === 0) {
+        container.innerHTML = `
+          <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded">
+            <p class="font-bold">✅ ¡Excelente! Estás aprobando todas tus materias</p>
+            <p class="text-sm">Continúa con tu esfuerzo</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Título principal
+      const titulo = document.createElement('div');
+      titulo.className = 'mb-4';
+      titulo.innerHTML = `
+        <h3 class="text-xl font-bold text-red-600 mb-2">
+          ⚠️ Atención: Tienes ${materiasEnRiesgo.length} materia(s) en riesgo
+        </h3>
+        <p class="text-gray-600 text-sm">
+          Estas son las materias en las que tienes menos de 51 puntos. 
+          Es importante que tomes acción para mejorar.
+        </p>
+      `;
+      container.appendChild(titulo);
+
+      // Crear tarjeta para cada materia
+      materiasEnRiesgo.forEach(materia => {
+        const card = document.createElement('div');
+        const bgColor = materia.nivel === 'crítico' ? 'bg-red-50 border-red-300' : 'bg-orange-50 border-orange-300';
+        const textColor = materia.nivel === 'crítico' ? 'text-red-800' : 'text-orange-800';
+        const badgeColor = materia.nivel === 'crítico' ? 'bg-red-600' : 'bg-orange-600';
+        
+        card.className = `${bgColor} border-2 rounded-lg p-4 mb-3`;
+        
+        // Calcular porcentaje obtenido
+        const porcentaje = Math.round((materia.promedio / 100) * 100);
+        
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h4 class="font-bold ${textColor} text-lg">${materia.materia}</h4>
+              <span class="inline-block ${badgeColor} text-white text-xs px-2 py-1 rounded mt-1">
+                ${materia.nivel.toUpperCase()}
+              </span>
+            </div>
+            <div class="text-right">
+              <div class="text-3xl font-bold ${textColor}">${materia.promedio}</div>
+              <div class="text-xs text-gray-600">de 100 pts</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div class="bg-white rounded p-2">
+              <div class="text-xs text-gray-600">Te faltan</div>
+              <div class="text-lg font-bold ${textColor}">${materia.faltante} pts</div>
+            </div>
+            <div class="bg-white rounded p-2">
+              <div class="text-xs text-gray-600">Progreso</div>
+              <div class="text-lg font-bold">${porcentaje}%</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-lg p-3 mb-3">
+            <div class="text-sm font-semibold mb-2 ${textColor}">
+              📊 Desglose de tu calificación:
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <div class="text-center">
+                <div class="font-semibold text-gray-700">SER</div>
+                <div class="font-bold ${textColor}">${materia.desglose.ser || 0}/10</div>
+              </div>
+              <div class="text-center">
+                <div class="font-semibold text-gray-700">SABER</div>
+                <div class="font-bold ${textColor}">${materia.desglose.saber || 0}/45</div>
+              </div>
+              <div class="text-center">
+                <div class="font-semibold text-gray-700">HACER</div>
+                <div class="font-bold ${textColor}">${materia.desglose.hacer || 0}/40</div>
+              </div>
+              <div class="text-center">
+                <div class="font-semibold text-gray-700">AUTO</div>
+                <div class="font-bold ${textColor}">${materia.desglose.autoevaluacion || 0}/5</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-blue-50 border-l-4 border-blue-400 p-3 rounded text-sm">
+            <p class="font-semibold text-blue-800 mb-1">💡 Recomendaciones:</p>
+            <ul class="text-blue-700 text-xs space-y-1 ml-4 list-disc">
+              ${materia.desglose.saber < 36 ? '<li>Reforzar conocimientos teóricos (SABER)</li>' : ''}
+              ${materia.desglose.hacer < 32 ? '<li>Practicar más ejercicios y aplicaciones (HACER)</li>' : ''}
+              ${materia.desglose.ser < 8 ? '<li>Mejorar actitud, valores y participación en clase (SER)</li>' : ''}
+              <li>Solicitar apoyo al profesor/a de esta materia</li>
+              <li>Establecer un horario de estudio diario</li>
+            </ul>
+          </div>
+        `;
+        
+        container.appendChild(card);
+      });
+
+      // Mensaje final para padres
+      const mensajePadres = document.createElement('div');
+      mensajePadres.className = 'bg-purple-50 border-2 border-purple-300 rounded-lg p-4 mt-4';
+      mensajePadres.innerHTML = `
+        <p class="text-purple-800 text-sm">
+          <strong>📱 Nota para padres de familia:</strong><br>
+          Esta información también es visible para ustedes. Por favor, revisen periódicamente 
+          el progreso académico de su hijo/a y coordinen con los profesores para establecer 
+          un plan de mejora.
+        </p>
+      `;
+      container.appendChild(mensajePadres);
+    }
+
+    // Renderizar reconocimiento de excelencia (96-100 puntos)
+    function renderizarReconocimientoExcelencia(promedio, promedios) {
+      const container = document.getElementById('reconocimientoExcelencia');
+      if (!container) return;
+
+      // Determinar nivel de reconocimiento
+      let nivel = 'excelente';
+      let titulo = '🌟 ¡ESTUDIANTE DESTACADO!';
+      let mensaje = 'Tienes un rendimiento excelente';
+      let bgColor = 'bg-gradient-to-r from-yellow-400 to-yellow-500';
+      let icon = '🌟';
+      
+      if (promedio >= 98) {
+        nivel = 'sobresaliente';
+        titulo = '⭐ ¡ESTUDIANTE SOBRESALIENTE!';
+        mensaje = 'Tu desempeño es excepcional';
+        bgColor = 'bg-gradient-to-r from-yellow-500 to-orange-500';
+        icon = '⭐';
+      }
+      if (promedio === 100) {
+        nivel = 'perfecto';
+        titulo = '🏆 ¡RENDIMIENTO PERFECTO!';
+        mensaje = 'Has alcanzado la calificación máxima';
+        bgColor = 'bg-gradient-to-r from-purple-600 to-pink-600';
+        icon = '🏆';
+      }
+
+      container.innerHTML = `
+        <div class="${bgColor} text-white rounded-lg shadow-2xl p-6 border-4 border-yellow-300 animate-pulse">
+          <div class="text-center mb-4">
+            <div class="text-6xl mb-2">${icon}</div>
+            <h2 class="text-3xl font-bold mb-2">${titulo}</h2>
+            <p class="text-xl">${mensaje}</p>
+          </div>
+
+          <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="text-center">
+                <p class="text-sm opacity-90">Tu Promedio</p>
+                <p class="text-5xl font-bold">${promedio}</p>
+                <p class="text-xs opacity-75">de 100 puntos</p>
+              </div>
+              <div class="text-center">
+                <p class="text-sm opacity-90">Clasificación</p>
+                <p class="text-2xl font-bold mt-2">
+                  ${promedio === 100 ? 'PERFECTO' : promedio >= 98 ? 'SOBRESALIENTE' : 'EXCELENTE'}
+                </p>
+                <p class="text-xs opacity-75">${promedio >= 98 ? '98-100 pts' : '96-97 pts'}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+            <p class="font-bold mb-2 text-center">📊 Tus Promedios por Trimestre:</p>
+            <div class="grid grid-cols-3 gap-2 text-center text-sm">
+              ${promedios.map((p, index) => `
+                <div class="bg-white bg-opacity-30 rounded p-2">
+                  <div class="font-bold">Trimestre ${index + 1}</div>
+                  <div class="text-2xl font-bold">${p?.promedioTrimestral || '-'}</div>
+                  <div class="text-xs">${p?.estado || ''}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white text-gray-800 rounded-lg p-4">
+            <p class="font-bold mb-2">🎯 Reconocimientos que mereces:</p>
+            <ul class="space-y-1 text-sm">
+              ${promedio === 100 ? '<li>✅ Diploma al Mérito Académico - Excelencia Máxima</li>' : ''}
+              ${promedio >= 98 ? '<li>✅ Reconocimiento como Estudiante Sobresaliente</li>' : ''}
+              ${promedio >= 96 ? '<li>✅ Cuadro de Honor del Trimestre</li>' : ''}
+              ${promedio >= 96 ? '<li>✅ Felicitación en acto cívico</li>' : ''}
+              <li>✅ Carta de felicitación a los padres de familia</li>
+            </ul>
+          </div>
+
+          <div class="mt-4 text-center">
+            <p class="text-sm opacity-90">
+              <strong>¡FELICIDADES!</strong><br>
+              Tu esfuerzo, dedicación y disciplina son un ejemplo para todos.<br>
+              Sigue así y alcanzarás todas tus metas.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // RENDERIZAR HISTORIAL DE CALIFICACIONES POR TRIMESTRE
+    async function renderizarHistorialCalificaciones(estudianteId, colegio) {
+      mostrarLoading('Cargando historial...');
+      
+      try {
+        const { obtenerHistorialCalificaciones } = await import('./js/estudiante/ver-datos.js');
+        const trimestreSeleccionado = parseInt(document.getElementById('selectTrimestre').value);
+        const historial = await obtenerHistorialCalificaciones(estudianteId, trimestreSeleccionado);
+
+        const container = document.getElementById('historialContainer');
+
+        if (!historial || historial.length === 0) {
+          container.innerHTML = '<p class="text-center text-gray-500 py-8">No hay calificaciones registradas para este trimestre</p>';
+          cerrarLoading();
+          return;
+        }
+
+        // Renderizar actividades del trimestre seleccionado usando la fecha original
+        container.innerHTML = historial.map(item => {
+        const [year, month, day] = item.fecha.split('-');
+        const fechaFormateada = `${day}/${month}/${year}`;
+        
+        // Verificar si es calificación directa (2026: solo SER y AUTOEVALUACION)
+        const esDirecta = ['SER', 'AUTOEVALUACION'].includes(item.tipo);
+        
+        return `
+          <div class="bg-gray-50 border rounded p-4 shadow">
+            <div class="flex justify-between items-start mb-2">
+              <h4 class="font-semibold text-md">${item.titulo}</h4>
+              <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">${item.tipo}</span>
+            </div>
+            <p class="text-sm text-gray-600">Nota: <span class="font-bold">${item.nota || '-'} / ${item.puntajeMaximo}</span></p>
+            <p class="text-sm text-gray-600">Fecha: ${fechaFormateada}</p>
+            ${!esDirecta ? `
+              <p class="text-sm text-gray-700 mt-2"><strong>📝 Descripción de la actividad:</strong> ${item.descripcion || 'Sin descripción'}</p>
+              <p class="text-sm text-gray-700 mt-2"><strong>💬 Comentario del profesor:</strong> ${item.observacion || 'Sin comentarios'}</p>
+              ${item.archivoConsigna ? `
+                <div class="mt-3">
+                  <a href="${item.archivoConsigna.url}" 
+                     target="_blank" 
+                     class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">
+                    📄 Ver Consigna (${item.archivoConsigna.tipoRecurso === 'image' ? 'Imagen' : 'PDF'})
+                  </a>
+                </div>
+              ` : ''}
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+        cerrarLoading();
+      } catch (error) {
+        cerrarLoading();
+        console.error('Error al cargar historial:', error);
+        alertaError('Error al cargar historial: ' + (error.message || 'Intenta de nuevo'));
+      }
+    }
+    
+    // Evento para cambiar trimestre
+    document.getElementById('selectTrimestre').addEventListener('change', async (e) => {
+      await renderizarHistorialCalificaciones(sesion.estudianteId, datosEstudiante.estudiante.colegio);
+    });
+
+    // Funciones globales
+    window.cerrarSesion = () => {
+      logout();
+    };
+
+    window.mostrarModalCambiarPassword = () => {
+      document.getElementById('modalCambiarPassword').classList.remove('hidden');
+    };
+
+    window.cerrarModalPassword = () => {
+      document.getElementById('modalCambiarPassword').classList.add('hidden');
+      document.getElementById('passwordActual').value = '';
+      document.getElementById('passwordNueva').value = '';
+      document.getElementById('passwordConfirmar').value = '';
+    };
+
+    window.cambiarPassword = async () => {
+      const actual = document.getElementById('passwordActual').value;
+      const nueva = document.getElementById('passwordNueva').value;
+      const confirmar = document.getElementById('passwordConfirmar').value;
+
+      if (!actual || !nueva || !confirmar) {
+        alertaError('Completa todos los campos');
+        return;
+      }
+
+      if (nueva !== confirmar) {
+        alertaError('Las contraseñas no coinciden');
+        return;
+      }
+
+      if (nueva.length < 6) {
+        alertaError('La contraseña debe tener al menos 6 caracteres');
+        return;
+      }
+
+      mostrarLoading('Cambiando contraseña...');
+
+      try {
+        await cambiarPasswordEstudiante(sesion.estudianteId, actual, nueva);
+        cerrarLoading();
+        alertaExito('Contraseña cambiada correctamente');
+        cerrarModalPassword();
+      } catch (error) {
+        cerrarLoading();
+        alertaError(error.message);
+      }
+    };
+
+    // ============================================
+    // DESCARGAR BOLETÍN OFICIAL DEL ESTUDIANTE
+    // ============================================
+    window.descargarMiBoletinOficial = async function() {
+      if (!sesion || !sesion.estudianteId) {
+        alertaError('No se pudo identificar al estudiante');
+        return;
+      }
+
+      mostrarLoading('Generando tu boletín oficial del Ministerio de Educación...');
+
+      try {
+        const { generarBoletinOficial } = await import('./js/reportes/boletin-oficial.js');
+        const { getDoc, doc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+        
+        // Obtener datos completos del estudiante
+        const estudianteDoc = await getDoc(doc(db, 'estudiantes', sesion.estudianteId));
+        if (!estudianteDoc.exists()) {
+          throw new Error('Estudiante no encontrado');
+        }
+
+        const estudiante = {
+          id: estudianteDoc.id,
+          ...estudianteDoc.data()
+        };
+
+        await generarBoletinOficial(estudiante);
+        
+        cerrarLoading();
+        alertaExito('¡Boletín oficial generado correctamente!');
+      } catch (error) {
+        cerrarLoading();
+        console.error('Error al generar boletín:', error);
+        alertaError('Error al generar el boletín: ' + error.message);
+      }
+    };
+</script>
+
+</body>
+</html>

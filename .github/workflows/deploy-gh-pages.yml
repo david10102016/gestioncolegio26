@@ -1,0 +1,35 @@
+name: Publish site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare static build directory
+        run: |
+          mkdir -p gh-pages-build
+          # Copy only the site static assets (adjust includes if you keep other public files)
+          rsync -av --delete \
+            --include='index.html' \
+            --include='404.html' \
+            --include='css/***' \
+            --include='js/***' \
+            --include='assets/***' \
+            --include='favicon.ico' \
+            --include='robots.txt' \
+            --exclude='*' \
+            . gh-pages-build/
+          # ensure no Jekyll processing
+          touch gh-pages-build/.nojekyll
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: gh-pages-build

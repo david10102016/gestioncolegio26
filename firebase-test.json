@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "public": "public-test",
+    "ignore": ["firebase-test.json","**/.*","**/node_modules/**"],
+    "rewrites": [
+      { "source": "**", "destination": "/index.html" }
+    ]
+  }
+}

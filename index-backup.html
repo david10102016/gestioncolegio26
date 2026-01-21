@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestión Educativa - Bolivia 2026</title>
+  
+  <!-- CSS Personalizado -->
+  <link rel="stylesheet" href="css/index.css">
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!-- HEADER (Fijo superior con login discreto) -->
+  <!-- ============================================ -->
+  <header class="header">
+    <div class="header-container">
+      <div class="header-logo">
+        <span class="logo-icon">🎓</span>
+        <span class="logo-text">Sistema Gestión Educativa</span>
+      </div>
+      <button class="btn-login-header" id="btnOpenLogin">
+        🔑 Ingresar
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================ -->
+  <!-- HERO SECTION -->
+  <!-- ============================================ -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="hero-title-gradient">Educación Técnica</span>
+        <br>del Futuro
+      </h1>
+      <p class="hero-subtitle">
+        Formando profesionales con excelencia académica y valores
+      </p>
+      <div class="hero-badges">
+        <span class="badge">📚 Bachillerato Técnico Humanístico</span>
+        <span class="badge">🇧🇴 Santa Cruz, Bolivia</span>
+      </div>
+    </div>
+    <div class="hero-decoration"></div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- CARDS SECTION -->
+  <!-- ============================================ -->
+  <section class="cards-section">
+    <div class="cards-container">
+
+      <!-- Card 1: Horarios Escolares -->
+      <div class="card card-gradient-1">
+        <div class="card-icon">📅</div>
+        <h3 class="card-title">Horarios Escolares</h3>
+        <p class="card-description">
+          Consulta los horarios de clases por nivel y curso. Descarga en PDF.
+        </p>
+        <button class="card-btn" onclick="abrirHorarios()">
+          Ver Horarios →
+        </button>
+      </div>
+
+      <!-- Card 2: Avisos Oficiales -->
+      <div class="card card-gradient-2">
+        <div class="card-icon">📢</div>
+        <h3 class="card-title">Avisos Oficiales</h3>
+        <p class="card-description">
+          Comunicados, convocatorias y circulares importantes del colegio.
+        </p>
+        <button class="card-btn" onclick="abrirAvisos()">
+          Ver Avisos →
+        </button>
+      </div>
+
+      <!-- Card 3: Especialidades Técnicas -->
+      <div class="card card-gradient-3">
+        <div class="card-icon">🔧</div>
+        <h3 class="card-title">Especialidades Técnicas</h3>
+        <p class="card-description">
+          Sistemas Informáticos, Gastronomía, Construcción Civil y Mecánica.
+        </p>
+        <button class="card-btn" onclick="abrirEspecialidades()">
+          Ver Especialidades →
+        </button>
+      </div>
+
+      <!-- Card 4: Contacto -->
+      <div class="card card-gradient-4">
+        <div class="card-icon">📞</div>
+        <h3 class="card-title">Contacto</h3>
+        <p class="card-description">
+          📍 Satélite Norte, Warnes<br>
+          Santa Cruz, Bolivia
+        </p>
+        <button class="card-btn" onclick="abrirContacto()">
+          Ver Información →
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================ -->
+  <footer class="footer">
+    <p class="footer-text">Soporte técnico del sistema:</p>
+    <a href="https://wa.me/59173138524?text=Hola,%20necesito%20soporte%20técnico%20sobre%20el%20sistema" 
+       target="_blank" 
+       class="footer-whatsapp">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" class="whatsapp-icon">
+      73138524
+    </a>
+  </footer>
+
+  <!-- ============================================ -->
+  <!-- MODAL LOGIN -->
+  <!-- ============================================ -->
+  <div id="modalLogin" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="btnCloseLogin">&times;</button>
+      
+      <div class="logo-container">
+        <span>🎓</span>
+      </div>
+
+      <h2 class="modal-title">Iniciar Sesión</h2>
+      <p class="modal-subtitle">Sistema de Gestión Educativa</p>
+
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="usuario" class="form-label">Usuario</label>
+          <input 
+            type="text" 
+            id="usuario" 
+            required
+            class="form-input"
+            placeholder="Ingresa tu CI o admin"
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Contraseña</label>
+          <input 
+            type="password" 
+            id="password" 
+            required
+            class="form-input"
+            placeholder="Ingresa tu contraseña"
+            autocomplete="current-password"
+          >
+        </div>
+
+        <button type="submit" class="btn-submit">
+          Ingresar al Sistema
+        </button>
+      </form>
+
+      <div class="login-info">
+        <p>¿Olvidaste tu contraseña?</p>
+        <p>Contacta a tu profesor</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL CONTACTO -->
+  <!-- ============================================ -->
+  <div id="modalContacto" class="modal">
+    <div class="modal-content modal-contacto">
+      <button class="modal-close" onclick="cerrarContacto()">&times;</button>
+      
+      <h2 class="modal-title">📞 Información de Contacto</h2>
+      
+      <div class="contacto-info">
+        <div class="contacto-item">
+          <span class="contacto-icon">📍</span>
+          <div>
+            <strong>Dirección:</strong>
+            <p>Satélite Norte, Warnes<br>Santa Cruz, Bolivia</p>
+          </div>
+        </div>
+
+        <div class="contacto-item">
+          <span class="contacto-icon">🕐</span>
+          <div>
+            <strong>Horario de Atención:</strong>
+            <p><strong>Lunes a Viernes</strong></p>
+            <p>🌅 Mañanas: 07:30 - 12:00</p>
+            <p>🌆 Tardes: 13:45 - 18:00</p>
+          </div>
+        </div>
+
+        <button class="btn-mapa" onclick="abrirMapa()">
+          🗺️ Ver Ubicación en el Mapa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL MAPA -->
+  <!-- ============================================ -->
+  <div id="modalMapa" class="modal">
+    <div class="modal-content modal-mapa">
+      <button class="modal-close" onclick="cerrarMapa()">&times;</button>
+      
+      <h2 class="modal-title">📍 Ubicación</h2>
+      
+      <div class="mapa-container">
+        <iframe 
+          src="https://www.google.com/maps?q=Satélite+Norte,+Warnes,+Santa+Cruz,+Bolivia&output=embed"
+          width="100%" 
+          height="450" 
+          style="border:0; border-radius:12px;" 
+          allowfullscreen="" 
+          loading="lazy" 
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Principal -->
+  <script type="module" src="js/public/index-publico.js"></script>
+
+</body>
+</html>
