@@ -1,0 +1,1 @@
+Este visor usa un iframe simple para mostrar PDFs públicos. Si el PDF no es público, no se visualizará. Para mayor robustez, puedes integrar PDF.js completo.
